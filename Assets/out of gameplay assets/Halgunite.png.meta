@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7fc461c140a9d76449745d4d64ffedd1
+guid: e1302ad8626a4614ea87c87c443bb50d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6598622822989615499
-    second: thumb-1920-75886_0
+      213: -5004133530683687246
+    second: Halgunite_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: thumb-1920-75886_0
+      name: Halgunite_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1920
-        height: 1200
+        width: 752
+        height: 155
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 57e2be4e08bfc64a0800000000000000
-      internalID: -6598622822989615499
+      spriteID: 2be3afe111fbd8ab0800000000000000
+      internalID: -5004133530683687246
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      thumb-1920-75886_0: -6598622822989615499
+      Halgunite_0: -5004133530683687246
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
