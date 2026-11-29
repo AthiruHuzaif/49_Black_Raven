@@ -206,6 +206,7 @@ GameObject:
   - component: {fileID: 193078468}
   - component: {fileID: 193078467}
   - component: {fileID: 193078466}
+  - component: {fileID: 193078469}
   m_Layer: 5
   m_Name: CanvInv
   m_TagString: Untagged
@@ -297,6 +298,18 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!225 &193078469
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193078464}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &439885232
 GameObject:
   m_ObjectHideFlags: 0
@@ -477,6 +490,7 @@ GameObject:
   - component: {fileID: 546110675}
   - component: {fileID: 546110674}
   - component: {fileID: 546110678}
+  - component: {fileID: 546110679}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -609,6 +623,25 @@ MonoBehaviour:
   flickerStepInterval: 0.045
   flickerPositionJitter: {x: 18, y: 10}
   flickerScaleJitter: 0.06
+--- !u!114 &546110679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546110673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0fa5abe5fa32b944bc75b9788e5b2a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitlePanelSwitcher
+  canvbackRect: {fileID: 2060387313}
+  canvInvRect: {fileID: 193078465}
+  invButton: {fileID: 1171462826}
+  invReturnButton: {fileID: 581483156}
+  visiblePosX: 0
+  leftHidePosX: -1920
+  slideDuration: 0.45
 --- !u!1 &581483152
 GameObject:
   m_ObjectHideFlags: 0
@@ -644,8 +677,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -646, y: 224}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -750, y: 204}
+  m_SizeDelta: {x: 220.5154, y: 133.9983}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &581483154
 MonoBehaviour:
@@ -667,7 +700,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 7417569317085933154, guid: 20f629abd1ec27a4a8aa4ae2c2e66977, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -706,11 +739,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.8490566, g: 0.8490566, b: 0.8490566, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.5018867, g: 0.5018867, b: 0.5018867, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.6075471, g: 0.6075471, b: 0.6075471, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
