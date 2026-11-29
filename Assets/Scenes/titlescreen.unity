@@ -229,10 +229,10 @@ RectTransform:
   - {fileID: 581483153}
   m_Father: {fileID: 546110677}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 1920, y: 1060}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &193078466
 MonoBehaviour:
@@ -490,7 +490,6 @@ GameObject:
   - component: {fileID: 546110675}
   - component: {fileID: 546110674}
   - component: {fileID: 546110678}
-  - component: {fileID: 546110679}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -623,25 +622,6 @@ MonoBehaviour:
   flickerStepInterval: 0.045
   flickerPositionJitter: {x: 18, y: 10}
   flickerScaleJitter: 0.06
---- !u!114 &546110679
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 546110673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a0fa5abe5fa32b944bc75b9788e5b2a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TitlePanelSwitcher
-  canvbackRect: {fileID: 2060387313}
-  canvInvRect: {fileID: 193078465}
-  invButton: {fileID: 1171462826}
-  invReturnButton: {fileID: 581483156}
-  visiblePosX: 0
-  leftHidePosX: -1920
-  slideDuration: 0.45
 --- !u!1 &581483152
 GameObject:
   m_ObjectHideFlags: 0
@@ -1719,9 +1699,9 @@ RectTransform:
   - {fileID: 1171462823}
   m_Father: {fileID: 546110677}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 959.99994, y: 540}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 2560, y: 1440}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &2060387314
