@@ -1,230 +1,158 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TitleScreenDirector : MonoBehaviour
+public class TitlePanelSwitcher : MonoBehaviour
 {
-    [Header("Fade Overlay")]
-    [SerializeField] private Image fadeOverlay;
-    [SerializeField] private float fadeInDuration = 0.5f;
+    [Header("Panels to Slide")]
+    [SerializeField] private RectTransform canvbackRect;
+    [SerializeField] private RectTransform canvInvRect;
 
-    [Header("Grid Spatial Zoom-Back")]
-    [SerializeField] private RectTransform canvasRect;
-    [SerializeField] private RectTransform gridRect;
-    [SerializeField] private Image gridImage;
-    [SerializeField] private float gridStartScale = 1.6f;
-    [SerializeField] private float gridZoomDuration = 1.0f;
+    [Header("Buttons")]
+    [SerializeField] private Button invButton;
+    [SerializeField] private Button invReturnButton; // invR
 
-    [Header("Title Card Sequence")]
-    [SerializeField] private RectTransform titleCardRect;
-    [SerializeField] private CanvasGroup titleCardGroup;
-    [SerializeField] private RectTransform titleCornerTarget;
-    [SerializeField] private float titleFlickerDuration = 1.0f;
-    [SerializeField] private float titlePauseDuration = 0.5f;
-    [SerializeField] private float titleShrinkDuration = 0.6f;
+    [Header("X Coordinates (Anchored X)")]
+    [Tooltip("Resting X position when visible on screen (e.g. 0)")]
+    [SerializeField] private float visiblePosX = 0f;
+    [Tooltip("Off-screen left X position when hidden (e.g. -1920 for 1080p canvas)")]
+    [SerializeField] private float leftHidePosX = -1920f;
 
-    [Header("Map Sequence")]
-    [SerializeField] private RectTransform mapRect;
-    [SerializeField] private CanvasGroup mapGroup;
-    [SerializeField] private InteractiveMapParallax mapParallax;
-    [SerializeField] private float mapFlickerDuration = 1.0f;
-    [SerializeField, Range(0f, 1f)] private float mapFinalAlpha = 0.65f;
+    [Header("Slide Timing")]
+    [SerializeField] private float slideDuration = 0.45f;
 
-    [Header("Canvback Sequence")]
-    [SerializeField] private CanvasGroup canvbackGroup;
-    [SerializeField] private float canvbackFadeDuration = 0.5f;
+    private Coroutine canvbackSlideRoutine;
+    private Coroutine canvInvSlideRoutine;
+    private Coroutine sequenceRoutine;
 
-    [Header("Flicker Tuning")]
-    [SerializeField] private float flickerStepInterval = 0.045f;
-    [SerializeField] private Vector2 flickerPositionJitter = new Vector2(18f, 10f);
-    [SerializeField] private float flickerScaleJitter = 0.06f;
-
-    private void Start()
+    private void Awake()
     {
-        SetupInitialStates();
-        StartCoroutine(RunTitleSequence());
+        if (invButton != null)
+            invButton.onClick.AddListener(OpenInventory);
+
+        if (invReturnButton != null)
+            invReturnButton.onClick.AddListener(ReturnToCanvback);
     }
 
-    private void SetupInitialStates()
+    private void OnDestroy()
     {
-        if (fadeOverlay != null)
-        {
-            fadeOverlay.gameObject.SetActive(true);
-            Color c = fadeOverlay.color;
-            c.a = 1f;
-            fadeOverlay.color = c;
-        }
+        if (invButton != null)
+            invButton.onClick.RemoveListener(OpenInventory);
 
-        if (gridRect != null && canvasRect != null)
-        {
-            float targetWidth = canvasRect.rect.width;
-            float aspect = 16f / 9f;
-            if (gridImage != null && gridImage.sprite != null)
-            {
-                aspect = gridImage.sprite.rect.width / gridImage.sprite.rect.height;
-            }
-            gridRect.sizeDelta = new Vector2(targetWidth, targetWidth / aspect);
-            gridRect.localScale = Vector3.one * gridStartScale;
-        }
-
-        if (titleCardGroup != null) titleCardGroup.alpha = 0f;
-        if (mapGroup != null) mapGroup.alpha = 0f;
-        if (mapParallax != null) mapParallax.SetInteractive(false);
-
-        if (canvbackGroup != null)
-        {
-            canvbackGroup.alpha = 0f;
-            canvbackGroup.interactable = false;
-            canvbackGroup.blocksRaycasts = false;
-        }
+        if (invReturnButton != null)
+            invReturnButton.onClick.RemoveListener(ReturnToCanvback);
     }
 
-    private IEnumerator RunTitleSequence()
+    public void OpenInventory()
     {
-        StartCoroutine(FadeInRoutine());
-        StartCoroutine(GridZoomBackRoutine());
+        if (sequenceRoutine != null)
+            StopCoroutine(sequenceRoutine);
 
-        yield return new WaitForSeconds(fadeInDuration);
-
-        // Title card flickers up to full opacity (1.0f)
-        yield return StartCoroutine(FlickerInRoutine(titleCardRect, titleCardGroup, titleFlickerDuration, 1f));
-
-        yield return new WaitForSeconds(titlePauseDuration);
-
-        // Shrink title card to corner while map flickers up to mapFinalAlpha (0.65f)
-        StartCoroutine(MoveAndScaleTitleRoutine());
-        yield return StartCoroutine(FlickerInRoutine(mapRect, mapGroup, mapFlickerDuration, mapFinalAlpha));
-
-        if (mapParallax != null)
-        {
-            if (mapRect != null) mapParallax.UpdateBasePosition(mapRect.anchoredPosition);
-            mapParallax.SetInteractive(true);
-        }
-
-        // Fade in Canvback and all of its child elements
-        yield return StartCoroutine(FadeInCanvbackRoutine());
+        sequenceRoutine = StartCoroutine(OpenInventorySequence());
     }
 
-    private IEnumerator FadeInRoutine()
+    private IEnumerator OpenInventorySequence()
     {
-        if (fadeOverlay == null) yield break;
+        StartPanelSlide(
+            canvbackRect,
+            canvbackSlideRoutine,
+            r => canvbackSlideRoutine = r,
+            leftHidePosX,
+            slideDuration
+        );
 
+        if (canvInvRect != null)
+        {
+            Vector2 startPos = canvInvRect.anchoredPosition;
+            startPos.x = leftHidePosX;
+            canvInvRect.anchoredPosition = startPos;
+        }
+
+        StartPanelSlide(
+            canvInvRect,
+            canvInvSlideRoutine,
+            r => canvInvSlideRoutine = r,
+            visiblePosX,
+            slideDuration
+        );
+
+        yield return null;
+    }
+
+    public void ReturnToCanvback()
+    {
+        if (sequenceRoutine != null)
+            StopCoroutine(sequenceRoutine);
+
+        sequenceRoutine = StartCoroutine(ReturnToCanvbackSequence());
+    }
+
+    private IEnumerator ReturnToCanvbackSequence()
+    {
+        // Step A: Slide CanvInv out to leftHidePosX
+        Coroutine slideOut = StartPanelSlide(
+            canvInvRect,
+            canvInvSlideRoutine,
+            r => canvInvSlideRoutine = r,
+            leftHidePosX,
+            slideDuration
+        );
+        if (slideOut != null)
+            yield return slideOut;
+
+        // Step B: Bring Canvback from leftHidePosX to visiblePosX
+        if (canvbackRect != null)
+        {
+            Vector2 startPos = canvbackRect.anchoredPosition;
+            startPos.x = leftHidePosX;
+            canvbackRect.anchoredPosition = startPos;
+        }
+
+        Coroutine slideBack = StartPanelSlide(
+            canvbackRect,
+            canvbackSlideRoutine,
+            r => canvbackSlideRoutine = r,
+            visiblePosX,
+            slideDuration
+        );
+        if (slideBack != null)
+            yield return slideBack;
+    }
+
+    private Coroutine StartPanelSlide(
+        RectTransform target,
+        Coroutine currentRoutine,
+        Action<Coroutine> assignRoutine,
+        float targetX,
+        float duration)
+    {
+        if (target == null) return null;
+
+        if (currentRoutine != null)
+            StopCoroutine(currentRoutine);
+
+        Coroutine created = StartCoroutine(SlideToX(target, targetX, duration, assignRoutine));
+        assignRoutine(created);
+        return created;
+    }
+
+    private IEnumerator SlideToX(RectTransform target, float targetX, float duration, Action<Coroutine> onCompleteClear)
+    {
+        Vector2 startPos = target.anchoredPosition;
+        float startX = startPos.x;
         float elapsed = 0f;
-        Color c = fadeOverlay.color;
-
-        while (elapsed < fadeInDuration)
-        {
-            elapsed += Time.deltaTime;
-            c.a = Mathf.Lerp(1f, 0f, elapsed / fadeInDuration);
-            fadeOverlay.color = c;
-            yield return null;
-        }
-
-        c.a = 0f;
-        fadeOverlay.color = c;
-        fadeOverlay.gameObject.SetActive(false);
-    }
-
-    private IEnumerator GridZoomBackRoutine()
-    {
-        if (gridRect == null) yield break;
-
-        float elapsed = 0f;
-        while (elapsed < gridZoomDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / gridZoomDuration);
-            float easedT = 1f - Mathf.Pow(1f - t, 3f);
-            float currentScale = Mathf.Lerp(gridStartScale, 1f, easedT);
-            gridRect.localScale = Vector3.one * currentScale;
-            yield return null;
-        }
-
-        gridRect.localScale = Vector3.one;
-    }
-
-    private IEnumerator FlickerInRoutine(RectTransform targetRect, CanvasGroup targetGroup, float duration, float targetAlpha)
-    {
-        if (targetRect == null || targetGroup == null) yield break;
-
-        Vector2 restingPos = targetRect.anchoredPosition;
-        Vector3 restingScale = targetRect.localScale;
-
-        float elapsed = 0f;
-        float stepTimer = 0f;
 
         while (elapsed < duration)
         {
-            float dt = Time.deltaTime;
-            elapsed += dt;
-            stepTimer += dt;
-
-            if (stepTimer >= flickerStepInterval)
-            {
-                stepTimer = 0f;
-                float progress = Mathf.Clamp01(elapsed / duration);
-
-                float minAlpha = Mathf.Lerp(0.05f * targetAlpha, 0.75f * targetAlpha, progress);
-                targetGroup.alpha = Random.value < 0.2f ? 0f : Random.Range(minAlpha, targetAlpha);
-
-                float jitterDamp = 1f - (progress * 0.6f);
-                Vector2 offset = new Vector2(
-                    Random.Range(-flickerPositionJitter.x, flickerPositionJitter.x) * jitterDamp,
-                    Random.Range(-flickerPositionJitter.y, flickerPositionJitter.y) * jitterDamp
-                );
-                targetRect.anchoredPosition = restingPos + offset;
-
-                float scaleDelta = Random.Range(-flickerScaleJitter, flickerScaleJitter) * jitterDamp;
-                targetRect.localScale = restingScale + new Vector3(scaleDelta, -scaleDelta, 0f);
-            }
-
-            yield return null;
-        }
-
-        targetGroup.alpha = targetAlpha;
-        targetRect.anchoredPosition = restingPos;
-        targetRect.localScale = restingScale;
-    }
-
-    private IEnumerator MoveAndScaleTitleRoutine()
-    {
-        if (titleCardRect == null || titleCornerTarget == null) yield break;
-
-        Vector2 startPos = titleCardRect.anchoredPosition;
-        Vector3 startScale = titleCardRect.localScale;
-        Vector2 endPos = titleCornerTarget.anchoredPosition;
-        Vector3 endScale = titleCornerTarget.localScale;
-
-        float elapsed = 0f;
-        while (elapsed < titleShrinkDuration)
-        {
             elapsed += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / titleShrinkDuration));
-
-            titleCardRect.anchoredPosition = Vector2.Lerp(startPos, endPos, t);
-            titleCardRect.localScale = Vector3.Lerp(startScale, endScale, t);
-
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            float newX = Mathf.Lerp(startX, targetX, t);
+            target.anchoredPosition = new Vector2(newX, startPos.y);
             yield return null;
         }
 
-        titleCardRect.anchoredPosition = endPos;
-        titleCardRect.localScale = endScale;
-    }
-
-    private IEnumerator FadeInCanvbackRoutine()
-    {
-        if (canvbackGroup == null) yield break;
-
-        float elapsed = 0f;
-        while (elapsed < canvbackFadeDuration)
-        {
-            elapsed += Time.deltaTime;
-            canvbackGroup.alpha = Mathf.Lerp(0f, 1f, Mathf.Clamp01(elapsed / canvbackFadeDuration));
-            yield return null;
-        }
-
-        canvbackGroup.alpha = 1f;
-        canvbackGroup.interactable = true;
-        canvbackGroup.blocksRaycasts = true;
+        target.anchoredPosition = new Vector2(targetX, startPos.y);
+        onCompleteClear(null);
     }
 }
