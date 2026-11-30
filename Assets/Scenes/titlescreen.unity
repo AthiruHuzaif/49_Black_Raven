@@ -640,21 +640,24 @@ MonoBehaviour:
     rectTransform: {fileID: 2060387313}
     canvasGroup: {fileID: 2060387314}
     startVisible: 1
+    openButtons: []
   - variantId: canvinv
     rectTransform: {fileID: 193078465}
     canvasGroup: {fileID: 193078469}
     startVisible: 0
+    openButtons:
+    - {fileID: 1171462826}
+  triggerBindings:
+  - triggerButton: {fileID: 581483156}
+    targetVariantId: canvback
   defaultVariantId: canvback
-  inventoryVariantId: canvinv
-  invButton: {fileID: 1171462826}
-  invReturnButton: {fileID: 581483156}
   visiblePosX: 0
-  leftHidePosX: -3840
+  leftHidePosX: -1920
   visibleAlpha: 1
   hiddenAlpha: 0
-  slideDuration: 0.45
-  fadeDuration: 0.25
-  hideBeforeShow: 1
+  slideDuration: 0.5
+  fadeDuration: 0.1
+  hideBeforeShow: 0
 --- !u!1 &581483152
 GameObject:
   m_ObjectHideFlags: 0

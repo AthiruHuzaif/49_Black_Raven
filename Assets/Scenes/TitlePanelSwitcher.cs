@@ -15,18 +15,31 @@ public class TitlePanelSwitcher : MonoBehaviour
         public CanvasGroup canvasGroup;
         public bool startVisible = false;
 
+        [Tooltip("Optional buttons that bring THIS variant into view.")]
+        public List<Button> openButtons = new List<Button>();
+
         [NonSerialized] public Coroutine slideRoutine;
         [NonSerialized] public Coroutine fadeRoutine;
     }
 
-    [Header("Canv Variants (Canvback + CanvInv + Future Menus)")]
+    [Serializable]
+    public class VariantTriggerBinding
+    {
+        [Tooltip("Any button (plug) that activates the target variant (socket).")]
+        public Button triggerButton;
+        [Tooltip("Target variantId (socket) to show when clicked.")]
+        public string targetVariantId;
+    }
+
+    [Header("1. Canv Variants (All Panels & Their Open Buttons)")]
     [SerializeField] private List<CanvVariantEntry> variants = new List<CanvVariantEntry>();
 
-    [Header("Default / Quick Buttons")]
+    [Header("2. Multi-Plug -> Single-Socket Trigger Bindings")]
+    [Tooltip("Map multiple buttons (e.g., inv, invR, or multiple return buttons) to any target variantId.")]
+    [SerializeField] private List<VariantTriggerBinding> triggerBindings = new List<VariantTriggerBinding>();
+
+    [Header("Default Variant")]
     [SerializeField] private string defaultVariantId = "canvback";
-    [SerializeField] private string inventoryVariantId = "canvinv";
-    [SerializeField] private Button invButton;
-    [SerializeField] private Button invReturnButton; // invR
 
     [Header("X Coordinates & Alpha")]
     [Tooltip("Resting X coordinate when visible on screen (e.g. 0)")]
@@ -39,34 +52,23 @@ public class TitlePanelSwitcher : MonoBehaviour
     [Header("Transition Timing")]
     [SerializeField] private float slideDuration = 0.45f;
     [SerializeField] private float fadeDuration = 0.25f;
-    [Tooltip("If true, hiding active panel finishes sliding out before bringing the target panel in.")]
+    [Tooltip("If true, hiding active panels finishes sliding out before bringing the target panel in.")]
     [SerializeField] private bool hideBeforeShow = false;
 
     private Coroutine activeTransitionRoutine;
+    private readonly List<(Button button, UnityEngine.Events.UnityAction action)> registeredListeners =
+        new List<(Button, UnityEngine.Events.UnityAction)>();
 
     private void Awake()
     {
         EnsureCanvasGroups();
-        HookDefaultButtons();
+        RegisterAllButtonListeners();
         InitializeVariantsState();
     }
 
     private void OnDestroy()
     {
-        if (invButton != null)
-            invButton.onClick.RemoveListener(OpenInventory);
-
-        if (invReturnButton != null)
-            invReturnButton.onClick.RemoveListener(ReturnToDefault);
-    }
-
-    private void HookDefaultButtons()
-    {
-        if (invButton != null)
-            invButton.onClick.AddListener(OpenInventory);
-
-        if (invReturnButton != null)
-            invReturnButton.onClick.AddListener(ReturnToDefault);
+        ClearAllButtonListeners();
     }
 
     private void EnsureCanvasGroups()
@@ -79,29 +81,70 @@ public class TitlePanelSwitcher : MonoBehaviour
         }
     }
 
+    private void RegisterAllButtonListeners()
+    {
+        ClearAllButtonListeners();
+
+        // 1) Buttons merged directly inside each CanvVariantEntry
+        foreach (CanvVariantEntry entry in variants)
+        {
+            if (entry == null || string.IsNullOrWhiteSpace(entry.variantId) || entry.openButtons == null)
+                continue;
+
+            string socketId = entry.variantId;
+            foreach (Button btn in entry.openButtons)
+            {
+                if (btn == null) continue;
+                UnityEngine.Events.UnityAction handler = () => ShowVariant(socketId);
+                btn.onClick.AddListener(handler);
+                registeredListeners.Add((btn, handler));
+            }
+        }
+
+        // 2) Extra multi-plug -> socket bindings (multiple buttons pointing to the same variantId)
+        foreach (VariantTriggerBinding binding in triggerBindings)
+        {
+            if (binding == null || binding.triggerButton == null || string.IsNullOrWhiteSpace(binding.targetVariantId))
+                continue;
+
+            string socketId = binding.targetVariantId;
+            UnityEngine.Events.UnityAction handler = () => ShowVariant(socketId);
+            binding.triggerButton.onClick.AddListener(handler);
+            registeredListeners.Add((binding.triggerButton, handler));
+        }
+    }
+
+    private void ClearAllButtonListeners()
+    {
+        foreach (var item in registeredListeners)
+        {
+            if (item.button != null && item.action != null)
+                item.button.onClick.RemoveListener(item.action);
+        }
+        registeredListeners.Clear();
+    }
+
     /// <summary>
-    /// Only the designated default variant (e.g. Canvback) starts at visiblePosX & alpha 1.
-    /// Every other variant starts at leftHidePosX & alpha 0.
+    /// Only the default/startVisible variant starts at visiblePosX & visibleAlpha.
+    /// Every other variant starts at leftHidePosX & hiddenAlpha.
     /// </summary>
     public void InitializeVariantsState()
     {
+        bool anyExplicitVisible = HasAnyExplicitStartVisible();
+
         foreach (CanvVariantEntry entry in variants)
         {
             if (entry == null || entry.rectTransform == null) continue;
 
             bool isInitialVisible = entry.startVisible ||
-                (!string.IsNullOrEmpty(defaultVariantId) &&
-                 string.Equals(entry.variantId, defaultVariantId, StringComparison.OrdinalIgnoreCase) &&
-                 !HasAnyExplicitStartVisible());
+                (!anyExplicitVisible &&
+                 !string.IsNullOrEmpty(defaultVariantId) &&
+                 string.Equals(entry.variantId, defaultVariantId, StringComparison.OrdinalIgnoreCase));
 
             if (isInitialVisible)
-            {
                 SetImmediateState(entry, visiblePosX, visibleAlpha, interactable: true);
-            }
             else
-            {
                 SetImmediateState(entry, leftHidePosX, hiddenAlpha, interactable: false);
-            }
         }
     }
 
@@ -122,7 +165,8 @@ public class TitlePanelSwitcher : MonoBehaviour
         string variantId,
         RectTransform rectTransform,
         CanvasGroup canvasGroup = null,
-        bool startVisible = false)
+        bool startVisible = false,
+        IEnumerable<Button> openButtons = null)
     {
         if (string.IsNullOrWhiteSpace(variantId) || rectTransform == null)
             return null;
@@ -136,6 +180,10 @@ public class TitlePanelSwitcher : MonoBehaviour
             existing.rectTransform = rectTransform;
             existing.canvasGroup = canvasGroup;
             existing.startVisible = startVisible;
+            if (openButtons != null)
+                existing.openButtons = new List<Button>(openButtons);
+
+            RegisterAllButtonListeners();
             ApplyInitialStateToSingle(existing);
             return existing;
         }
@@ -145,12 +193,34 @@ public class TitlePanelSwitcher : MonoBehaviour
             variantId = variantId,
             rectTransform = rectTransform,
             canvasGroup = canvasGroup,
-            startVisible = startVisible
+            startVisible = startVisible,
+            openButtons = openButtons != null ? new List<Button>(openButtons) : new List<Button>()
         };
 
         variants.Add(created);
+        RegisterAllButtonListeners();
         ApplyInitialStateToSingle(created);
         return created;
+    }
+
+    /// <summary>
+    /// Plug any additional button into any target variantId socket at runtime.
+    /// </summary>
+    public void AddTriggerBinding(Button triggerButton, string targetVariantId)
+    {
+        if (triggerButton == null || string.IsNullOrWhiteSpace(targetVariantId))
+            return;
+
+        triggerBindings.Add(new VariantTriggerBinding
+        {
+            triggerButton = triggerButton,
+            targetVariantId = targetVariantId
+        });
+
+        string socketId = targetVariantId;
+        UnityEngine.Events.UnityAction handler = () => ShowVariant(socketId);
+        triggerButton.onClick.AddListener(handler);
+        registeredListeners.Add((triggerButton, handler));
     }
 
     private void ApplyInitialStateToSingle(CanvVariantEntry entry)
@@ -161,19 +231,9 @@ public class TitlePanelSwitcher : MonoBehaviour
             SetImmediateState(entry, leftHidePosX, hiddenAlpha, interactable: false);
     }
 
-    public void OpenInventory()
-    {
-        ShowVariant(inventoryVariantId);
-    }
-
-    public void ReturnToDefault()
-    {
-        ShowVariant(defaultVariantId);
-    }
-
     /// <summary>
-    /// Brings targetVariantId to visiblePosX (alpha 1) and sends every other variant
-    /// to leftHidePosX (alpha 0). Safe to call repeatedly or while mid-transition.
+    /// Brings targetVariantId to visiblePosX (visibleAlpha) and sends every other variant
+    /// to leftHidePosX (hiddenAlpha). Safe to spam or call mid-transition.
     /// </summary>
     public void ShowVariant(string targetVariantId)
     {
@@ -191,21 +251,16 @@ public class TitlePanelSwitcher : MonoBehaviour
         if (targetEntry == null || targetEntry.rectTransform == null)
             yield break;
 
-        List<CanvVariantEntry> others = new List<CanvVariantEntry>();
-        foreach (CanvVariantEntry entry in variants)
-        {
-            if (entry == null || entry.rectTransform == null) continue;
-            if (entry != targetEntry)
-                others.Add(entry);
-        }
+        List<Coroutine> runningJobs = new List<Coroutine>();
 
         // Hide every other variant to leftHidePosX & hiddenAlpha
-        List<Coroutine> runningJobs = new List<Coroutine>();
-        foreach (CanvVariantEntry other in others)
+        foreach (CanvVariantEntry entry in variants)
         {
-            SetInteractable(other, false);
-            Coroutine job = StartCoroutine(AnimateVariantTo(other, leftHidePosX, hiddenAlpha, slideDuration, fadeDuration));
-            runningJobs.Add(job);
+            if (entry == null || entry.rectTransform == null || entry == targetEntry)
+                continue;
+
+            SetInteractable(entry, false);
+            runningJobs.Add(StartCoroutine(AnimateVariantTo(entry, leftHidePosX, hiddenAlpha, slideDuration, fadeDuration)));
         }
 
         if (hideBeforeShow)
@@ -220,8 +275,7 @@ public class TitlePanelSwitcher : MonoBehaviour
 
         // Bring target variant to visiblePosX & visibleAlpha
         SetInteractable(targetEntry, true);
-        Coroutine showJob = StartCoroutine(AnimateVariantTo(targetEntry, visiblePosX, visibleAlpha, slideDuration, fadeDuration));
-        runningJobs.Add(showJob);
+        runningJobs.Add(StartCoroutine(AnimateVariantTo(targetEntry, visiblePosX, visibleAlpha, slideDuration, fadeDuration)));
 
         foreach (Coroutine job in runningJobs)
         {
