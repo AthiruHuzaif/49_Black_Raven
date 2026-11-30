@@ -3,24 +3,23 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags:
-  - damage
+  tags: []
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - Obstacle
+  - 
   - Water
   - UI
+  - Ground
+  - Player
+  - Enemy
   - 
   - 
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - PlayerHitBox
+  - EnemyHitBox
   - 
   - 
   - 
