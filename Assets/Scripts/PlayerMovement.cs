@@ -90,6 +90,10 @@ public class PlayerMovement2D : MonoBehaviour
     private bool isSlamming;
     private bool wasDownPressed;
     private ContactFilter2D groundFilter;
+
+    [Header("Attack")]
+    [Tooltip("Optional reference to the M1 attack GameObject. Leave empty to auto-assign from the M1Attack component on this object.")]
+    public GameObject m1attack;
     private readonly Collider2D[] groundHits = new Collider2D[8];
 
     public bool IsGrounded { get { return CheckGrounded(); } }
@@ -127,6 +131,14 @@ public class PlayerMovement2D : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         rb.freezeRotation = true;
         groundFilter = new ContactFilter2D { useTriggers = false };
+
+        // Auto-assign m1attack if not set in Inspector
+        if (m1attack == null)
+        {
+            M1Attack attack = GetComponent<M1Attack>();
+            if (attack != null)
+                m1attack = attack.gameObject;
+        }
     }
 //these are to enable playermovement to work with the new input sysstem and to disable it when not needed
     private void OnEnable()
@@ -332,5 +344,18 @@ public class PlayerMovement2D : MonoBehaviour
     private bool ReadDashPressed()
     {
         return dashAction.action.WasPressedThisFrame();
+    }
+
+    void Start()
+    {
+        if (m1attack != null) m1attack.SetActive(true);
+    }
+
+    void update()
+    {
+        if (m1attack != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            m1attack.SetActive(true);
+        }
     }
 }
