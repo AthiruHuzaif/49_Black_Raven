@@ -18,6 +18,9 @@ public class M1Attack : MonoBehaviour
     [Tooltip("Minimum time between attacks in seconds.")]
     public float attackCooldown = 0.5f;
 
+    [Tooltip("How long the attack hitbox stays active after you press attack (in seconds). During this time, enemies touching the hitbox take damage.")]
+    public float attackDuration = 0.3f;
+
     [Header("Hitbox")]
     [Tooltip("Origin of the attack hitbox. Defaults to this transform.")]
     public Transform hitboxOrigin;
@@ -45,8 +48,17 @@ public class M1Attack : MonoBehaviour
     public string damageMessage = "TakeDamage";
 
     [Header("Debug")]
-    [Tooltip("Draw the attack hitbox in the Scene view.")]
+    [Tooltip("Draw the attack hitbox in the Scene view while editing.")]
     public bool showHitboxGizmo = true;
+
+    [Tooltip("Show attack hitbox in Scene view during Play mode.")]
+    public bool showHitboxInPlay = true;
+
+    [Tooltip("Show the actual attack hitbox outline in Game view when you attack (debug).")]
+    public bool showHitboxDebug = false;
+
+    [Tooltip("Color of the debug hitbox visual.")]
+    public Color hitboxDebugColor = new Color(1f, 0.5f, 0f, 0.8f);
 
     [Serializable]
     public class AttackEvent : UnityEngine.Events.UnityEvent { }
@@ -55,9 +67,17 @@ public class M1Attack : MonoBehaviour
     public AttackEvent onAttackStarted = new AttackEvent();
 
     private float attackTimer;
+    private float attackActiveTimer; // counts down while attack hitbox is active
     private bool facingRight = true;
     private SpriteRenderer spriteRenderer;
     private readonly Collider2D[] overlapResults = new Collider2D[16];
+    private readonly HashSet<Transform> damagedRoots = new HashSet<Transform>(); // enemies damaged in current attack
+    private Vector3 hitboxOriginOffset; // stored offset from player to hitboxOrigin (swordhitbox)
+    private Collider2D hitboxCollider;  // the actual Collider2D on swordhitbox
+    private GameObject debugHitboxVisual; // persistent debug visual in Game view
+    private LineRenderer debugLineRenderer;
+    private enum DebugColliderType { Circle, Box, Polygon }
+    private DebugColliderType debugColliderType; // type of collider to outline
 
     public bool CanAttack => attackTimer <= 0f;
 
@@ -65,6 +85,24 @@ public class M1Attack : MonoBehaviour
     {
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (hitboxOrigin == null) hitboxOrigin = transform;
+
+        // Store the initial offset from this transform to hitboxOrigin (your swordhitbox)
+        // so we can flip it correctly when the player changes direction.
+        if (hitboxOrigin != null)
+        {
+            hitboxOriginOffset = hitboxOrigin.position - transform.position;
+            hitboxCollider = hitboxOrigin.GetComponent<Collider2D>();
+        }
+
+        // Detect collider type for debug outline
+        if (hitboxCollider != null)
+        {
+            debugColliderType = hitboxCollider.GetType() == typeof(CircleCollider2D) 
+                ? DebugColliderType.Circle 
+                : hitboxCollider.GetType() == typeof(BoxCollider2D) 
+                    ? DebugColliderType.Box 
+                    : DebugColliderType.Polygon;
+        }
     }
 
     private void OnEnable()
@@ -77,6 +115,13 @@ public class M1Attack : MonoBehaviour
     {
         if (attackAction != null && attackAction.action != null)
             attackAction.action.Disable();
+
+        DestroyDebugHitboxVisual();
+    }
+
+    private void OnDestroy()
+    {
+        DestroyDebugHitboxVisual();
     }
 
     private void Update()
@@ -84,12 +129,46 @@ public class M1Attack : MonoBehaviour
         if (attackTimer > 0f)
             attackTimer -= Time.deltaTime;
 
-        if (ReadAttackPressed() && CanAttack)
+        // Attack active timer: keeps the hitbox damaging for attackDuration seconds
+        if (attackActiveTimer > 0f)
         {
-            PerformAttack();
+            attackActiveTimer -= Time.deltaTime;
+
+            // Recalculate hitbox position each frame so it follows the player while active
+            bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
+            float dir = isFacingRight ? 1f : -1f;
+
+            Vector2 origin;
+            if (hitboxOrigin != null)
+            {
+                origin = new Vector2(
+                    transform.position.x + (Mathf.Abs(hitboxOriginOffset.x) * dir),
+                    transform.position.y + hitboxOriginOffset.y
+                );
+            }
+            else
+            {
+                origin = transform.position;
+            }
+
+            Vector2 offset = hitboxOffset;
+            if (offset.x != 0f)
+            {
+                offset.x = Mathf.Abs(offset.x) * dir;
+            }
+
+            Vector2 hitCenter = origin + offset;
+
+            // Keep checking for enemies while the hitbox is active
+            CheckAttackHits(hitCenter);
         }
 
         UpdateFacing();
+
+        if (ReadAttackPressed() && CanAttack && attackActiveTimer <= 0f)
+        {
+            PerformAttack();
+        }
     }
 
     private bool ReadAttackPressed()
@@ -108,19 +187,63 @@ public class M1Attack : MonoBehaviour
     private void PerformAttack()
     {
         attackTimer = attackCooldown;
+        attackActiveTimer = attackDuration;
+        damagedRoots.Clear();
         onAttackStarted.Invoke();
 
-        Vector2 origin = hitboxOrigin.position;
-        Vector2 offset = hitboxOffset;
-        if (!facingRight)
-            offset.x = -Mathf.Abs(offset.x);
+        // Read flipX directly from the sprite so facing is always current
+        // (not a stale cached value from a previous frame).
+        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
+        float dir = isFacingRight ? 1f : -1f;
+
+        // Calculate origin: use hitboxOrigin (your swordhitbox) position flipped by facing direction.
+        // flipX on the sprite doesn't move child objects, so we manually flip the stored offset.
+        Vector2 origin;
+        if (hitboxOrigin != null)
+        {
+            // Apply the stored offset in the facing direction
+            origin = new Vector2(
+                transform.position.x + (Mathf.Abs(hitboxOriginOffset.x) * dir),
+                transform.position.y + hitboxOriginOffset.y
+            );
+        }
         else
-            offset.x = Mathf.Abs(offset.x);
+        {
+            origin = transform.position;
+        }
+
+        // Apply additional hitboxOffset in the facing direction
+        Vector2 offset = hitboxOffset;
+        if (offset.x != 0f)
+        {
+            offset.x = Mathf.Abs(offset.x) * dir;
+        }
 
         Vector2 hitCenter = origin + offset;
 
-        int count = Physics2D.OverlapCircleNonAlloc(hitCenter, hitboxRadius, overlapResults, hitLayers);
-        HashSet<Transform> damagedRoots = new HashSet<Transform>();
+        // Spawn temporary debug hitbox outline when attacking.
+        // It stays visible exactly as long as the hitbox is damaging (attackDuration).
+        if (showHitboxDebug && hitboxCollider != null)
+        {
+            StartCoroutine(ShowDebugHitboxTemporary(hitCenter, attackDuration));
+        }
+
+        // Check for enemies immediately on attack
+        CheckAttackHits(hitCenter);
+    }
+
+    /// <summary>
+    /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this attack.
+    /// Called once when attack starts, then every frame while attackActiveTimer > 0.
+    /// </summary>
+    private void CheckAttackHits(Vector2 hitCenter)
+    {
+        // Use the actual Collider2D on swordhitbox (hitboxOrigin) as the hitbox
+        float hitRadius = hitboxCollider != null
+            ? Mathf.Max(hitboxCollider.bounds.size.x, hitboxCollider.bounds.size.y) * 0.5f
+            : hitboxRadius;
+
+        int count = Physics2D.OverlapCircleNonAlloc(hitCenter, hitRadius, overlapResults, hitLayers);
 
         for (int i = 0; i < count; i++)
         {
@@ -148,6 +271,138 @@ public class M1Attack : MonoBehaviour
 
             ApplyDamage(target.gameObject, damage);
         }
+    }
+
+    private void CreateDebugHitboxVisual()
+    {
+        debugHitboxVisual = new GameObject("DebugHitboxVisual");
+        debugHitboxVisual.transform.SetParent(transform);
+        debugHitboxVisual.hideFlags = HideFlags.None;
+
+        debugLineRenderer = debugHitboxVisual.AddComponent<LineRenderer>();
+        debugLineRenderer.startWidth = 0.05f;
+        debugLineRenderer.endWidth = 0.05f;
+        debugLineRenderer.useWorldSpace = false;
+        debugLineRenderer.loop = true;
+        debugLineRenderer.startColor = hitboxDebugColor;
+        debugLineRenderer.endColor = hitboxDebugColor;
+        debugLineRenderer.material = new Material(Shader.Find("Sprites/Default"));
+
+        // Set point count based on collider type
+        if (debugColliderType == DebugColliderType.Box)
+        {
+            debugLineRenderer.positionCount = 5; // 4 corners + close loop
+        }
+        else
+        {
+            debugLineRenderer.positionCount = 33; // circle segments
+        }
+    }
+
+    private void DestroyDebugHitboxVisual()
+    {
+        if (debugHitboxVisual != null)
+        {
+            Destroy(debugHitboxVisual);
+            debugHitboxVisual = null;
+            debugLineRenderer = null;
+        }
+    }
+
+    private System.Collections.IEnumerator ShowDebugHitboxTemporary(Vector2 center, float duration)
+    {
+        GameObject go = new GameObject("DebugHitboxTemporary");
+        go.transform.position = center;
+
+        LineRenderer lr = go.AddComponent<LineRenderer>();
+        lr.startWidth = 0.05f;
+        lr.endWidth = 0.05f;
+        lr.useWorldSpace = false;
+        lr.loop = true;
+        lr.startColor = hitboxDebugColor;
+        lr.endColor = hitboxDebugColor;
+        lr.material = new Material(Shader.Find("Sprites/Default"));
+
+        // Set point count based on collider type
+        if (debugColliderType == DebugColliderType.Box)
+        {
+            lr.positionCount = 5; // 4 corners + close loop
+        }
+        else
+        {
+            lr.positionCount = 33; // circle segments
+        }
+
+        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
+        float dir = isFacingRight ? 1f : -1f;
+
+        // Draw outline based on actual collider type
+        if (debugColliderType == DebugColliderType.Circle)
+        {
+            CircleCollider2D circle = (CircleCollider2D)hitboxCollider;
+            float radius = circle.radius;
+            Vector2 offset = circle.offset;
+            offset.x *= dir; // flip offset X with facing direction
+
+            for (int i = 0; i < 33; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 32f;
+                lr.SetPosition(i, new Vector3(offset.x + Mathf.Cos(angle) * radius, offset.y + Mathf.Sin(angle) * radius, 0f));
+            }
+        }
+        else if (debugColliderType == DebugColliderType.Box)
+        {
+            BoxCollider2D box = (BoxCollider2D)hitboxCollider;
+            Vector2 size = box.size;
+            Vector2 offset = box.offset;
+            offset.x *= dir; // flip offset X with facing direction
+
+            float halfW = size.x * 0.5f;
+            float halfH = size.y * 0.5f;
+
+            // Draw rectangle outline (4 corners, close loop)
+            Vector3[] corners = new Vector3[5]
+            {
+                new Vector3(offset.x - halfW, offset.y - halfH, 0f),
+                new Vector3(offset.x + halfW, offset.y - halfH, 0f),
+                new Vector3(offset.x + halfW, offset.y + halfH, 0f),
+                new Vector3(offset.x - halfW, offset.y + halfH, 0f),
+                new Vector3(offset.x - halfW, offset.y - halfH, 0f)
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                lr.SetPosition(i, corners[i]);
+            }
+        }
+        else
+        {
+            // Fallback: draw bounds rectangle
+            Bounds b = hitboxCollider.bounds;
+            Vector2 c = b.center;
+            c.x = transform.position.x + (Mathf.Abs(c.x - transform.position.x) * dir);
+            Vector2 size = b.size;
+
+            float halfW = size.x * 0.5f;
+            float halfH = size.y * 0.5f;
+
+            Vector3[] corners = new Vector3[5]
+            {
+                new Vector3(c.x - halfW, c.y - halfH, 0f),
+                new Vector3(c.x + halfW, c.y - halfH, 0f),
+                new Vector3(c.x + halfW, c.y + halfH, 0f),
+                new Vector3(c.x - halfW, c.y + halfH, 0f),
+                new Vector3(c.x - halfW, c.y - halfH, 0f)
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                lr.SetPosition(i, corners[i]);
+            }
+        }
+
+        Destroy(go, duration);
+        yield return null;
     }
 
     private Transform FindNamedTransform(Transform root, string name)
@@ -207,16 +462,46 @@ public class M1Attack : MonoBehaviour
     {
         if (!showHitboxGizmo) return;
 
-        Transform origin = hitboxOrigin != null ? hitboxOrigin : transform;
+        DrawAttackHitbox();
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying || !showHitboxInPlay) return;
+
+        DrawAttackHitbox();
+    }
+
+    private void DrawAttackHitbox()
+    {
         Gizmos.color = new Color(1f, 0.5f, 0f, 0.7f);
 
-        Vector2 offset = hitboxOffset;
         SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
         bool faceRight = sr == null || !sr.flipX;
-        if (!faceRight) offset.x = -Mathf.Abs(offset.x);
-        else offset.x = Mathf.Abs(offset.x);
+        float dir = faceRight ? 1f : -1f;
 
-        Gizmos.DrawWireSphere((Vector2)origin.position + offset, hitboxRadius);
+        // Calculate origin the same way as PerformAttack so the gizmo matches the actual hitbox
+        Vector2 origin;
+        if (hitboxOrigin != null)
+        {
+            origin = new Vector2(
+                transform.position.x + (Mathf.Abs(hitboxOriginOffset.x) * dir),
+                transform.position.y + hitboxOriginOffset.y
+            );
+        }
+        else
+        {
+            origin = transform.position;
+        }
+
+        Vector2 offset = hitboxOffset;
+        if (offset.x != 0f)
+        {
+            offset.x = Mathf.Abs(offset.x) * dir;
+        }
+
+        // Draw the single forward hitbox (matches the direction the player faces)
+        Gizmos.DrawWireSphere(origin + offset, hitboxRadius);
     }
 }
 

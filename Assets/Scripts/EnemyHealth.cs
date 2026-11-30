@@ -27,6 +27,13 @@ public class EnemyHealth : MonoBehaviour
     [Tooltip("Destroy the GameObject after this many seconds on death. 0 or less destroys immediately.")]
     public float destroyDelay = 0f;
 
+    [Header("Debug")]
+    [Tooltip("Transform of the enemy's hitbox. Leave empty to use this object's collider bounds.")]
+    public Transform enemyHitbox;
+
+    [Tooltip("Draw enemy hitbox in Scene view during Play mode.")]
+    public bool showHitboxGizmo = true;
+
     /// <summary>True while the enemy has health remaining.</summary>
     public bool IsAlive => currentHp > 0;
 
@@ -64,5 +71,43 @@ public class EnemyHealth : MonoBehaviour
             Destroy(gameObject, destroyDelay);
         else
             Destroy(gameObject);
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying || !showHitboxGizmo) return;
+
+        Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
+
+        Vector3 center;
+        float radius = 0.5f;
+
+        if (enemyHitbox != null)
+        {
+            center = enemyHitbox.position;
+            Collider2D col = enemyHitbox.GetComponent<Collider2D>();
+            if (col != null)
+            {
+                Bounds b = col.bounds;
+                center = b.center;
+                radius = Mathf.Max(b.size.x, b.size.y) * 0.5f;
+            }
+        }
+        else
+        {
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null)
+            {
+                Bounds b = col.bounds;
+                center = b.center;
+                radius = Mathf.Max(b.size.x, b.size.y) * 0.5f;
+            }
+            else
+            {
+                center = transform.position;
+            }
+        }
+
+        Gizmos.DrawWireSphere(center, radius);
     }
 }
