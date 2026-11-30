@@ -511,7 +511,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4.7494297, y: -0.105665445, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1040497379}
@@ -533,6 +533,8 @@ MonoBehaviour:
   maxHp: 3
   deathEffect: {fileID: 0}
   destroyDelay: 0
+  enemyHitbox: {fileID: 0}
+  showHitboxGizmo: 1
 --- !u!1 &939305629
 GameObject:
   m_ObjectHideFlags: 0
@@ -599,7 +601,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 1.9114456, y: 0.3199191}
+  m_Offset: {x: 1.1477084, y: 0.32822037}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -609,7 +611,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 4.822891, y: 7.578639}
+  m_Size: {x: 5.951894, y: 7.6948614}
   m_EdgeRadius: 0
 --- !u!1 &1040497378
 GameObject:
@@ -623,7 +625,7 @@ GameObject:
   - component: {fileID: 1040497380}
   m_Layer: 0
   m_Name: EnemyHP
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -677,7 +679,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.050657272, y: 0.060787678}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -687,7 +689,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 10.057306, y: 8.618676}
   m_EdgeRadius: 0
 --- !u!1 &1551375755
 GameObject:
@@ -727,6 +729,8 @@ MonoBehaviour:
   acceleration: 65
   airControl: 1
   jumpHeight: 6
+  maxJumpCount: 3
+  jumpInterval: 0
   dashSpeed: 30
   dashDuration: 0.25
   dashCooldown: 0.5
@@ -931,6 +935,7 @@ MonoBehaviour:
   attackAction: {fileID: 1120369429361536294, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   damage: 1
   attackCooldown: 0.5
+  attackDuration: 0.1
   hitboxOrigin: {fileID: 939305630}
   hitboxRadius: 1.5
   hitboxOffset: {x: 1, y: 0}
@@ -942,6 +947,9 @@ MonoBehaviour:
   healthComponentName: EnemyHealth
   damageMessage: TakeDamage
   showHitboxGizmo: 1
+  showHitboxInPlay: 1
+  showHitboxDebug: 1
+  hitboxDebugColor: {r: 1, g: 0.5, b: 0, a: 0.8}
   onAttackStarted:
     m_PersistentCalls:
       m_Calls: []
