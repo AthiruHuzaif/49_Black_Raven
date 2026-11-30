@@ -19,6 +19,12 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
     public float jumpHeight = 2f;
 
+    [Tooltip("Maximum number of jumps allowed before touching the ground again. Set to 1 for single jump, 2 for double jump, 3 for triple jump, etc.")]
+    public int maxJumpCount = 2;
+
+    [Tooltip("Minimum time between jumps in seconds. 0 means no cooldown (can jump as fast as you press).")]
+    public float jumpInterval = 0f;
+
     [Header("Dash")]
     [Tooltip("Speed of the dash in meters per second.")]
     public float dashSpeed = 18f;
@@ -80,6 +86,8 @@ public class PlayerMovement2D : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Vector2 moveInput;
     private bool jumpRequested;
+    private int jumpCount;
+    private float jumpCooldownTimer;
     private bool dashRequested;
     private float dashCooldownTimer;
     private float dashTimer;
@@ -181,6 +189,18 @@ public class PlayerMovement2D : MonoBehaviour
     {
         bool grounded = CheckGrounded();
 
+        // Reset jump count when touching the ground so the player can jump again
+        if (grounded)
+        {
+            jumpCount = 0;
+        }
+
+        // Jump cooldown timer
+        if (jumpCooldownTimer > 0f)
+        {
+            jumpCooldownTimer -= Time.fixedDeltaTime;
+        }
+
         // Dash cooldown timer
         if (dashCooldownTimer > 0f)
         {
@@ -248,10 +268,12 @@ public class PlayerMovement2D : MonoBehaviour
             Velocity = new Vector2(newSpeed, Velocity.y);
         }
 
-        // Jump
-        if (jumpRequested && grounded && Velocity.y <= 0.01f)
+        // Jump (supports double/multi-jump via maxJumpCount, with jumpInterval cooldown)
+        if (jumpRequested && jumpCount < maxJumpCount && jumpCooldownTimer <= 0f && Velocity.y <= 0.01f)
         {
             Velocity = new Vector2(Velocity.x, GetJumpSpeed());
+            jumpCount++;
+            jumpCooldownTimer = jumpInterval;
         }
 
         jumpRequested = false;
