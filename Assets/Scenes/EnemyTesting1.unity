@@ -312,7 +312,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.014108777, y: -0.034565456}
+  m_Offset: {x: 0.0046282597, y: -0.034565464}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -322,7 +322,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.20482361, y: 0.12999699}
+  m_Size: {x: 0.19947025, y: 0.15992054}
   m_EdgeRadius: 0
 --- !u!95 &108750102
 Animator:
@@ -461,10 +461,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c45da6ee8484bf4ea78817c5111db41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatrolScript
-  speed: 60
+  speed: 30
   points:
   - {fileID: 1888774122}
   - {fileID: 2093552175}
+  invertFlip: 0
 --- !u!1 &184652176
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,6 +668,7 @@ GameObject:
   - component: {fileID: 774541258}
   - component: {fileID: 774541260}
   - component: {fileID: 774541259}
+  - component: {fileID: 774541261}
   m_Layer: 0
   m_Name: Door (1)
   m_TagString: Teleporter
@@ -761,6 +763,52 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!61 &774541261
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 774541257}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 39.0625, y: 39.0625}
+    newSize: {x: 39.0625, y: 39.0625}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 39.0625, y: 39.0625}
+  m_EdgeRadius: 0
 --- !u!1 &996757173
 GameObject:
   m_ObjectHideFlags: 0
@@ -1234,6 +1282,7 @@ GameObject:
   - component: {fileID: 1195505675}
   - component: {fileID: 1195505674}
   - component: {fileID: 1195505676}
+  - component: {fileID: 1195505677}
   m_Layer: 0
   m_Name: Door
   m_TagString: Teleporter
@@ -1328,6 +1377,52 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Teleporter
   destination: {fileID: 774541258}
+--- !u!61 &1195505677
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1195505673}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 39.0625, y: 39.0625}
+    newSize: {x: 39.0625, y: 39.0625}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 39.0625, y: 39.0625}
+  m_EdgeRadius: 0
 --- !u!1 &1466682937
 GameObject:
   m_ObjectHideFlags: 0
@@ -1734,6 +1829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4a7404703e56e34a873aef49ea2c709, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTeleport
+  teleportCooldown: 0.5
 --- !u!1 &1580103216
 GameObject:
   m_ObjectHideFlags: 0
@@ -1897,7 +1993,7 @@ Transform:
   m_GameObject: {fileID: 1888774121}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.4, y: -0.048, z: 0}
+  m_LocalPosition: {x: -0.441, y: -0.087, z: 0}
   m_LocalScale: {x: 0.051092606, y: 0.051092513, z: 0.051092535}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2019,7 +2115,7 @@ Transform:
   m_GameObject: {fileID: 2093552174}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.244, y: -0.042, z: 0}
+  m_LocalPosition: {x: 0.244, y: -0.087, z: 0}
   m_LocalScale: {x: 0.051092606, y: 0.051092513, z: 0.051092535}
   m_ConstrainProportionsScale: 0
   m_Children: []

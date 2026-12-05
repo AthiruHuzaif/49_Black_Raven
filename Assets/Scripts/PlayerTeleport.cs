@@ -1,38 +1,38 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerTeleport : MonoBehaviour
 {
-    private GameObject currentTeleporter;
+    // Delay between teleports (editable in the Inspector)
+    [SerializeField] private float teleportCooldown = 0.5f;
 
-    // Update is called once per frame
+    private GameObject currentTeleporter;
+    private float nextTeleportTime; // Earliest Time.time when teleporting is allowed again
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.r))
+        // Only teleport when X is pressed this frame, inside a teleporter, and cooldown has finished
+        if (Keyboard.current.xKey.wasPressedThisFrame && currentTeleporter != null && Time.time >= nextTeleportTime)
         {
-            if (currentTeleporter != null)
-            {
-                transform.position = currentTeleporter.GetComponent<Teleporter>().GetDestination().position;
-            }
+            transform.position = currentTeleporter.GetComponent<Teleporter>().GetDestination().position;
+            nextTeleportTime = Time.time + teleportCooldown; // Start cooldown timer
         }
     }
 
-    private void OnTriggerEnter2D(Collider2D collision) 
+    private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Teleporter"))
         {
-            currentTeleporter = collision.gameObject;
+            currentTeleporter = collision.gameObject; // Track the teleporter the player stepped into
         }
-        
     }
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.CompareTag("Teleporter"))
+        // Clear reference only if leaving the active teleporter
+        if (collision.CompareTag("Teleporter") && collision.gameObject == currentTeleporter)
         {
-            if (collision.gameObject == currentTeleporter)
-            {
-                currentTeleporter = null;
-            }
+            currentTeleporter = null;
         }
     }
 }
