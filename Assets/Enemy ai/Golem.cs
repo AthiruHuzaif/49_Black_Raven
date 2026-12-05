@@ -77,10 +77,10 @@ public class Golem : MonoBehaviour
         {
             FlipDirection();
         }
-        //if (CanMove)
+        if (CanMove)
             rb.linearVelocity = new Vector2(walkSpeed * walkDirectionVector.x, rb.linearVelocityY);
-        //else
-            //rb.linearVelocity = new Vector2(Mathf.MoveTowards(rb.linearVelocityX,0, walkStopRate), rb.linearVelocityY);
+        else
+            rb.linearVelocity = new Vector2(Mathf.Lerp(rb.linearVelocityX,0, walkStopRate), rb.linearVelocityY);
     } 
 
     private void FlipDirection()

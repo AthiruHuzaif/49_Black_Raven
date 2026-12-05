@@ -379,5 +379,5 @@ MonoBehaviour:
   boolName: canMove
   updateOnState: 0
   updateOnStateMachine: 1
-  valueOnEnter: 0
-  valueOnExit: 1
+  valueOnEnter: 1
+  valueOnExit: 0

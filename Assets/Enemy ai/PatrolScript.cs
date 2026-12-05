@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PatrolScript : MonoBehaviour
 {
-    public float speed = 2f; //this is float speed defined the speed for the enemy
+    public float speed = 4f; //this is float speed defined the speed for the enemy
     public Transform[] points; //this will flip the enemy so that it will look the correct way
 
     private int i;
