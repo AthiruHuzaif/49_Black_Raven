@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -68,6 +68,7 @@ public class M1Attack : MonoBehaviour
 
     private float attackTimer;
     private float attackActiveTimer; // counts down while attack hitbox is active
+    private PlayerMovement2D movement;
     private bool facingRight = true;
     private SpriteRenderer spriteRenderer;
     private readonly Collider2D[] overlapResults = new Collider2D[16];
@@ -86,8 +87,8 @@ public class M1Attack : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (hitboxOrigin == null) hitboxOrigin = transform;
 
-        // Store the initial offset from this transform to hitboxOrigin (your swordhitbox)
-        // so we can flip it correctly when the player changes direction.
+        // Store the initial offset from this transform to hitboxOrigin (swordhitbox)
+        // so it can flip it correctly when the player changes direction.
         if (hitboxOrigin != null)
         {
             hitboxOriginOffset = hitboxOrigin.position - transform.position;
@@ -103,6 +104,10 @@ public class M1Attack : MonoBehaviour
                     ? DebugColliderType.Box 
                     : DebugColliderType.Polygon;
         }
+
+        movement = GetComponent<PlayerMovement2D>();
+        if (movement == null)
+            Debug.LogWarning("[M1Attack] No PlayerMovement2D found on this GameObject. Dash cancel will not work. Make sure both scripts are on the same object.");
     }
 
     private void OnEnable()
@@ -186,6 +191,10 @@ public class M1Attack : MonoBehaviour
 
     private void PerformAttack()
     {
+        // Cancel dash into attack (keeps combat snappy)
+        if (movement != null && movement.CanCancelDash)
+            movement.CancelDash();
+
         attackTimer = attackCooldown;
         attackActiveTimer = attackDuration;
         damagedRoots.Clear();
@@ -231,11 +240,9 @@ public class M1Attack : MonoBehaviour
         // Check for enemies immediately on attack
         CheckAttackHits(hitCenter);
     }
-
-    /// <summary>
+    
     /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this attack.
     /// Called once when attack starts, then every frame while attackActiveTimer > 0.
-    /// </summary>
     private void CheckAttackHits(Vector2 hitCenter)
     {
         // Use the actual Collider2D on swordhitbox (hitboxOrigin) as the hitbox

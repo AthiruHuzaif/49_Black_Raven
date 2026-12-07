@@ -15,6 +15,23 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Allow changing horizontal direction while airborne.")]
     public bool airControl = true;
 
+    [Header("Friction / Ice Movement")]
+    [Tooltip(
+        "When ON, the player keeps sliding/coasting after you release the movement keys " +
+        "(low friction, 'icy' feel). When OFF, the player stops quickly when you let go " +
+        "for a normal 'grippy' walking feel.")]
+    public bool iceMovement = false;
+
+    [Tooltip(
+        "How fast the horizontal speed decays to zero when you release the movement keys while grounded. " +
+        "Higher = stops faster. Only used when Ice Movement is OFF.")]
+    public float groundFriction = 50f;
+
+    [Tooltip(
+        "How fast the horizontal speed decays to zero while airborne when you release the movement keys. " +
+        "0 = stops instantly when you let go. Higher = smoother slowdown. Only used when Ice Movement is OFF.")]
+    public float airFriction = 0f;
+
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
     public float jumpHeight = 2f;
@@ -24,6 +41,22 @@ public class PlayerMovement2D : MonoBehaviour
 
     [Tooltip("Minimum time between jumps in seconds. 0 means no cooldown (can jump as fast as you press).")]
     public float jumpInterval = 0f;
+
+    [Tooltip("Grace time in seconds after leaving the ground where you can still jump (coyote time).")]
+    public float coyoteTime = 0.08f;
+
+    [Tooltip("How long in seconds a jump press is remembered before touching the ground (jump buffer).")]
+    public float jumpBufferTime = 0.08f;
+
+    [Tooltip("If true, releasing the jump button early cuts upward velocity for a shorter hop.")]
+    public bool variableJumpHeight = true;
+
+    [Tooltip("How much of the upward velocity remains when you release the jump button early (0 to 1).")]
+    [Range(0f, 1f)]
+    public float jumpCutMultiplier = 0.5f;
+
+    [Tooltip("Extra gravity multiplier while holding down in mid-air (fast fall). 1 = normal fall speed.")]
+    public float fastFallMultiplier = 2.5f;
 
     [Header("Dash")]
     [Tooltip("Speed of the dash in meters per second.")]
@@ -85,7 +118,7 @@ public class PlayerMovement2D : MonoBehaviour
     private Collider2D bodyCollider;
     private SpriteRenderer spriteRenderer;
     private Vector2 moveInput;
-    private bool jumpRequested;
+    private float jumpBufferTimer;
     private int jumpCount;
     private float jumpCooldownTimer;
     private bool dashRequested;
@@ -97,6 +130,9 @@ public class PlayerMovement2D : MonoBehaviour
     private float downslamTimer;
     private bool isSlamming;
     private bool wasDownPressed;
+    private float coyoteTimer;
+    private bool jumpButtonHeld;
+    private bool jumpCutRequested;
     private ContactFilter2D groundFilter;
 
     [Header("Attack")]
@@ -111,6 +147,28 @@ public class PlayerMovement2D : MonoBehaviour
 
     /// <summary>True while a downslam is currently active.</summary>
     public bool IsSlamming { get { return isSlamming; } }
+
+    /// <summary>True when Ice Movement is ON and the player is coasting with no horizontal input.</summary>
+    public bool IsSliding { get; private set; }
+
+    /// <summary>True while a dash is active and can be cancelled into an attack.</summary>
+    public bool CanCancelDash { get { return isDashing; } }
+
+    /// <summary>Ends the dash early so it can be cancelled into an attack or other action.</summary>
+    public void CancelDash()
+    {
+        if (!isDashing) return;
+
+        // Apply a small forward burst so the cancel is actually feelable
+        float dir = spriteRenderer != null && spriteRenderer.flipX ? -1f : 1f;
+        Velocity = new Vector2(dir * moveSpeed * 0.6f, Velocity.y);
+
+        isDashing = false;
+        dashTimer = 0f;
+        dashCooldownTimer = dashCooldown;
+
+        Debug.Log($"[PlayerMovement] Dash cancelled into attack. Facing: {(dir > 0 ? "Right" : "Left")}");
+    }
 
     private Vector2 Velocity
     {
@@ -167,7 +225,16 @@ public class PlayerMovement2D : MonoBehaviour
     {
         moveInput = ReadMoveInput();
 
-        if (ReadJumpPressed()) jumpRequested = true;
+        bool jumpPressed = ReadJumpPressed();
+        bool jumpHeld = ReadJumpHeld();
+
+        if (jumpPressed) jumpBufferTimer = jumpBufferTime;
+
+        // Variable jump height: read that the player let go of jump while rising
+        if (jumpButtonHeld && !jumpHeld)
+            jumpCutRequested = true;
+
+        jumpButtonHeld = jumpHeld;
 
         if (ReadDashPressed()) dashRequested = true;
 
@@ -188,12 +255,22 @@ public class PlayerMovement2D : MonoBehaviour
     private void FixedUpdate()
     {
         bool grounded = CheckGrounded();
+        IsSliding = false;
 
-        // Reset jump count when touching the ground so the player can jump again
+        // Coyote time: still counts as "grounded" for a short while after walking off a ledge
         if (grounded)
         {
+            coyoteTimer = coyoteTime;
             jumpCount = 0;
         }
+        else if (coyoteTimer > 0f)
+        {
+            coyoteTimer -= Time.fixedDeltaTime;
+        }
+
+        // Jump buffer: remember a jump press for a few frames
+        if (jumpBufferTimer > 0f)
+            jumpBufferTimer -= Time.fixedDeltaTime;
 
         // Jump cooldown timer
         if (jumpCooldownTimer > 0f)
@@ -258,28 +335,60 @@ public class PlayerMovement2D : MonoBehaviour
             float slamX = Mathf.Abs(moveInput.x) > 0.01f ? moveInput.x * moveSpeed : 0f;
             Velocity = new Vector2(slamX, -downslamSpeed);
         }
+
+        // Fast fall: hold down in mid-air to drop faster
+        if (!grounded && !isDashing && !isSlamming && moveInput.y < -0.5f && Velocity.y < 0f)
+        {
+            float extraGravity = Physics2D.gravity.y * rb.gravityScale * (fastFallMultiplier - 1f) * Time.fixedDeltaTime;
+            Velocity = new Vector2(Velocity.x, Velocity.y + extraGravity);
+        }
         // Normal movement (disabled while dashing or slamming)
         else if (!isDashing && (grounded || airControl))
         {
-            float targetSpeed = moveInput.x * moveSpeed;
-            float newSpeed = acceleration <= 0f
-                ? targetSpeed
-                : Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * Time.fixedDeltaTime);
-            Velocity = new Vector2(newSpeed, Velocity.y);
+            bool hasInput = Mathf.Abs(moveInput.x) > 0.01f;
+
+            if (!hasInput && iceMovement)
+            {
+                // Icy movement: preserve the current horizontal speed so the player keeps sliding/coasting.
+                IsSliding = true;
+            }
+            else
+            {
+                IsSliding = false;
+
+                float targetSpeed = hasInput ? moveInput.x * moveSpeed : 0f;
+                // When letting go, use ground/air friction instead of the normal acceleration rate.
+                float decelRate = hasInput ? acceleration : (grounded ? groundFriction : airFriction);
+
+                float newSpeed = decelRate <= 0f
+                    ? targetSpeed
+                    : Mathf.MoveTowards(Velocity.x, targetSpeed, decelRate * Time.fixedDeltaTime);
+                Velocity = new Vector2(newSpeed, Velocity.y);
+            }
         }
 
         // Jump (supports double/multi-jump via maxJumpCount, with jumpInterval cooldown)
-        if (jumpRequested && jumpCount < maxJumpCount && jumpCooldownTimer <= 0f && Velocity.y <= 0.01f)
+        bool canJump = jumpCount < maxJumpCount && jumpCooldownTimer <= 0f && Velocity.y <= 0.01f;
+        // First jump needs ground or coyote time; subsequent jumps (double/triple) work in mid-air
+        bool jumpAllowed = (jumpCount == 0) ? (grounded || coyoteTimer > 0f) : true;
+
+        if (jumpBufferTimer > 0f && jumpAllowed && canJump)
         {
             Velocity = new Vector2(Velocity.x, GetJumpSpeed());
             jumpCount++;
             jumpCooldownTimer = jumpInterval;
+            jumpBufferTimer = 0f;
         }
 
-        jumpRequested = false;
+        // Variable jump height, release jump early to cut the hop short
+        if (jumpCutRequested && variableJumpHeight && Velocity.y > 0f)
+        {
+            Velocity = new Vector2(Velocity.x, Velocity.y * jumpCutMultiplier);
+        }
+        jumpCutRequested = false;
     }
 
-    ///Begins a dash in the current move direction (or facing direction if idle).
+    /// Dash in the current move direction (or facing direction if idle).
     private void StartDash()
     {
         isDashing = true;
@@ -366,6 +475,11 @@ public class PlayerMovement2D : MonoBehaviour
     private bool ReadDashPressed()
     {
         return dashAction.action.WasPressedThisFrame();
+    }
+
+    private bool ReadJumpHeld()
+    {
+        return jumpAction.action != null && jumpAction.action.IsPressed();
     }
 
     void Start()

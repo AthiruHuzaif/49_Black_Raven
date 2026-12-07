@@ -318,7 +318,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 25
+  orthographic size: 40
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -725,13 +725,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc4f6c96c8324104ba0b3270ac487aa6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 10
-  acceleration: 65
+  moveSpeed: 40
+  acceleration: 140
   airControl: 1
+  iceMovement: 0
+  groundFriction: 100
+  airFriction: 50
   jumpHeight: 6
   maxJumpCount: 3
   jumpInterval: 0
-  dashSpeed: 30
+  coyoteTime: 0.08
+  jumpBufferTime: 0.08
+  variableJumpHeight: 1
+  jumpCutMultiplier: 0.5
+  fastFallMultiplier: 2.5
+  dashSpeed: 60
   dashDuration: 0.25
   dashCooldown: 0.5
   airDash: 1

@@ -1,15 +1,10 @@
-using UnityEngine;
+    using UnityEngine;
 
 /// <summary>
-/// Example enemy health component.
-/// 
-/// This matches the M1Attack defaults:
-///   healthComponentName = "EnemyHealth"
-///   damageMessage       = "TakeDamage"
-///
-/// Drop this on your enemy prefab (or whatever you name the enemy) and tag it
-/// "Enemy". Add a child GameObject named "EnemyHitbox" with a Collider2D and
-/// set M1Attack's "Enemy Hitbox Name" to "EnemyHitbox".
+/// Enemy health. Note to self: tag this enemy "Enemy", add a child GameObject
+/// named "EnemyHitbox" (Collider2D), and set M1Attack's "Enemy Hitbox Name"
+/// to "EnemyHitbox". Defaults: healthComponentName = "EnemyHealth",
+/// damageMessage = "TakeDamage".
 /// </summary>
 public class EnemyHealth : MonoBehaviour
 {
