@@ -219,16 +219,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 122156500}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.3333333, y: 1.3333333, z: 1.3333333}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 546110677}
+  m_Father: {fileID: 2060387313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -291, y: 417}
+  m_AnchoredPosition: {x: -317, y: 591}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &122156502
@@ -628,6 +628,7 @@ GameObject:
   - component: {fileID: 546110674}
   - component: {fileID: 546110678}
   - component: {fileID: 546110679}
+  - component: {fileID: 546110680}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -718,7 +719,6 @@ RectTransform:
   - {fileID: 2060387313}
   - {fileID: 193078465}
   - {fileID: 1894892461}
-  - {fileID: 122156501}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -796,6 +796,20 @@ MonoBehaviour:
   slideDuration: 0.5
   fadeDuration: 0.1
   hideBeforeShow: 0
+--- !u!114 &546110680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546110673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60e328d2c3415d64da1bfae1cbf3e95e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DemoLabriiDisplay
+  targetText: {fileID: 122156502}
+  format: 'Labrii: {0}'
 --- !u!1 &581483152
 GameObject:
   m_ObjectHideFlags: 0
@@ -1848,7 +1862,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 1
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 1
@@ -1871,6 +1885,7 @@ RectTransform:
   - {fileID: 613510535}
   - {fileID: 591144694}
   - {fileID: 1171462823}
+  - {fileID: 122156501}
   m_Father: {fileID: 546110677}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
