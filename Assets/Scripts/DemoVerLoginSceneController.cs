@@ -23,9 +23,6 @@ public class DemoVerLoginSceneController : MonoBehaviour
 
     private void OnStartClicked()
     {
-        if (loginDirector != null)
-            loginDirector.FadeToScene(titleSceneName);
-        else
             SceneManager.LoadScene(titleSceneName);
     }
 

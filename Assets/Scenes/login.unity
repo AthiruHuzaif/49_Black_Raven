@@ -378,7 +378,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3a7eeab99ef5bd47a48c45e116d1a3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DemoVerLoginSceneController
-  loginDirector: {fileID: 0}
+  loginDirector: {fileID: 158194612}
   titleSceneName: titlescreen
   startButton: {fileID: 1722933870}
   quitButton: {fileID: 1285262701}
