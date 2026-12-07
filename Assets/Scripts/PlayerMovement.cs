@@ -15,6 +15,10 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Allow changing horizontal direction while airborne.")]
     public bool airControl = true;
 
+    [Header("Ice Movement")]
+    [Tooltip("When enabled, the player slides gradually to a stop when you release the movement keys (icey movement). When disabled, the player stops instantly with no sliding (no friction).")]
+    public bool enableIceMovement = true;
+
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
     public float jumpHeight = 2f;
@@ -262,9 +266,22 @@ public class PlayerMovement2D : MonoBehaviour
         else if (!isDashing && (grounded || airControl))
         {
             float targetSpeed = moveInput.x * moveSpeed;
-            float newSpeed = acceleration <= 0f
-                ? targetSpeed
-                : Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * Time.fixedDeltaTime);
+            float newSpeed;
+
+            if (!enableIceMovement)
+            {
+                // Ice movement disabled: no sliding / friction.
+                // Speed changes instantly, so releasing the movement keys stops the player immediately.
+                newSpeed = targetSpeed;
+            }
+            else
+            {
+                // Ice movement enabled: gradual acceleration/deceleration (friction).
+                newSpeed = acceleration <= 0f
+                    ? targetSpeed
+                    : Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * Time.fixedDeltaTime);
+            }
+
             Velocity = new Vector2(newSpeed, Velocity.y);
         }
 
