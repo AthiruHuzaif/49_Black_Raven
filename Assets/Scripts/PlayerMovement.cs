@@ -15,7 +15,6 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Allow changing horizontal direction while airborne.")]
     public bool airControl = true;
 
-<<<<<<< HEAD
     [Header("Friction / Ice Movement")]
     [Tooltip(
         "When ON, the player keeps sliding/coasting after you release the movement keys " +
@@ -32,11 +31,6 @@ public class PlayerMovement2D : MonoBehaviour
         "How fast the horizontal speed decays to zero while airborne when you release the movement keys. " +
         "0 = stops instantly when you let go. Higher = smoother slowdown. Only used when Ice Movement is OFF.")]
     public float airFriction = 0f;
-=======
-    [Header("Ice Movement")]
-    [Tooltip("When enabled, the player slides gradually to a stop when you release the movement keys (icey movement). When disabled, the player stops instantly with no sliding (no friction).")]
-    public bool enableIceMovement = true;
->>>>>>> e02fbd6fef753a33236f2823a438ef30e38a4b16
 
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
@@ -124,6 +118,7 @@ public class PlayerMovement2D : MonoBehaviour
     private Collider2D bodyCollider;
     private SpriteRenderer spriteRenderer;
     private Vector2 moveInput;
+    private bool jumpRequested;
     private float jumpBufferTimer;
     private int jumpCount;
     private float jumpCooldownTimer;
@@ -234,9 +229,14 @@ public class PlayerMovement2D : MonoBehaviour
         bool jumpPressed = ReadJumpPressed();
         bool jumpHeld = ReadJumpHeld();
 
-        if (jumpPressed) jumpBufferTimer = jumpBufferTime;
+        if (jumpPressed)
+        {
+            jumpRequested = true;
+            if (jumpBufferTime > 0f)
+                jumpBufferTimer = jumpBufferTime;
+        }
 
-        // Variable jump height: read that the player let go of jump while rising
+        // Variable jump height: flag that the player let go of jump while rising
         if (jumpButtonHeld && !jumpHeld)
             jumpCutRequested = true;
 
@@ -351,7 +351,6 @@ public class PlayerMovement2D : MonoBehaviour
         // Normal movement (disabled while dashing or slamming)
         else if (!isDashing && (grounded || airControl))
         {
-<<<<<<< HEAD
             bool hasInput = Mathf.Abs(moveInput.x) > 0.01f;
 
             if (!hasInput && iceMovement)
@@ -372,26 +371,6 @@ public class PlayerMovement2D : MonoBehaviour
                     : Mathf.MoveTowards(Velocity.x, targetSpeed, decelRate * Time.fixedDeltaTime);
                 Velocity = new Vector2(newSpeed, Velocity.y);
             }
-=======
-            float targetSpeed = moveInput.x * moveSpeed;
-            float newSpeed;
-
-            if (!enableIceMovement)
-            {
-                // Ice movement disabled: no sliding / friction.
-                // Speed changes instantly, so releasing the movement keys stops the player immediately.
-                newSpeed = targetSpeed;
-            }
-            else
-            {
-                // Ice movement enabled: gradual acceleration/deceleration (friction).
-                newSpeed = acceleration <= 0f
-                    ? targetSpeed
-                    : Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * Time.fixedDeltaTime);
-            }
-
-            Velocity = new Vector2(newSpeed, Velocity.y);
->>>>>>> e02fbd6fef753a33236f2823a438ef30e38a4b16
         }
 
         // Jump (supports double/multi-jump via maxJumpCount, with jumpInterval cooldown)
@@ -399,7 +378,7 @@ public class PlayerMovement2D : MonoBehaviour
         // First jump needs ground or coyote time; subsequent jumps (double/triple) work in mid-air
         bool jumpAllowed = (jumpCount == 0) ? (grounded || coyoteTimer > 0f) : true;
 
-        if (jumpBufferTimer > 0f && jumpAllowed && canJump)
+        if ((jumpRequested || jumpBufferTimer > 0f) && jumpAllowed && canJump)
         {
             Velocity = new Vector2(Velocity.x, GetJumpSpeed());
             jumpCount++;
@@ -407,7 +386,9 @@ public class PlayerMovement2D : MonoBehaviour
             jumpBufferTimer = 0f;
         }
 
-        // Variable jump height, release jump early to cut the hop short
+        jumpRequested = false;
+
+        // Variable jump height: release jump early to cut the hop short
         if (jumpCutRequested && variableJumpHeight && Velocity.y > 0f)
         {
             Velocity = new Vector2(Velocity.x, Velocity.y * jumpCutMultiplier);
