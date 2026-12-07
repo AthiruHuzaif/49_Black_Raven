@@ -5,7 +5,6 @@ using UnityEngine.UI;
 public class DemoVerLoginSceneController : MonoBehaviour
 {
     [Header("Director & Target Scene")]
-    [SerializeField] private LoginScreenDirector loginDirector;
     [SerializeField] private string titleSceneName = "titlescreen";
 
     [Header("Active Demo Buttons (Only Start & Quit Work)")]
