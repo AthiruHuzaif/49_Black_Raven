@@ -696,6 +696,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8782940f8dddc6446881278f7b9638a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  goNextLevel: 0
+  levelName: L2
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
