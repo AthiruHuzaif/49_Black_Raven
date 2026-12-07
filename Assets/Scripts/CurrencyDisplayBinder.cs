@@ -8,37 +8,45 @@ public class CurrencyDisplayBinder : MonoBehaviour
     [Serializable]
     public class CurrencyTextSlot
     {
-        [Tooltip("Must match currencyId in SaveLoadManager (e.g. halgur, crude_scrap)")]
+        [Tooltip("Multiple slots or binders across any scene can share the exact same currencyId.")]
         public string currencyId;
         public TMP_Text valueText;
-        [Tooltip("Optional prefix/format, e.g. '{0:N0}' or 'HALGUR: {0}'")]
         public string displayFormat = "{0:N0}";
     }
 
     [SerializeField] private List<CurrencyTextSlot> displaySlots = new List<CurrencyTextSlot>();
 
+    private bool isSubscribed;
+
     private void OnEnable()
     {
-        if (SaveLoadManager.Instance != null)
-        {
-            SaveLoadManager.Instance.OnCurrencyChanged += HandleCurrencyChanged;
-            SaveLoadManager.Instance.OnAccountLoaded += RefreshAll;
-        }
+        Subscribe();
         RefreshAll();
     }
 
     private void Start()
     {
+        Subscribe();
         RefreshAll();
     }
 
     private void OnDisable()
     {
-        if (SaveLoadManager.Instance != null)
+        if (SaveLoadManager.Instance != null && isSubscribed)
         {
             SaveLoadManager.Instance.OnCurrencyChanged -= HandleCurrencyChanged;
             SaveLoadManager.Instance.OnAccountLoaded -= RefreshAll;
         }
+        isSubscribed = false;
+    }
+
+    private void Subscribe()
+    {
+        if (isSubscribed || SaveLoadManager.Instance == null) return;
+
+        SaveLoadManager.Instance.OnCurrencyChanged += HandleCurrencyChanged;
+        SaveLoadManager.Instance.OnAccountLoaded += RefreshAll;
+        isSubscribed = true;
     }
 
     public void RefreshAll()
