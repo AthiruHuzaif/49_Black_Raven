@@ -210,16 +210,16 @@ public class PlayerMovement2D : MonoBehaviour
 //these are to enable playermovement to work with the new input sysstem and to disable it when not needed
     private void OnEnable()
     {
-        moveAction.action.Enable();
-        jumpAction.action.Enable();
-        dashAction.action.Enable();
+        if (moveAction != null && moveAction.action != null) moveAction.action.Enable();
+        if (jumpAction != null && jumpAction.action != null) jumpAction.action.Enable();
+        if (dashAction != null && dashAction.action != null) dashAction.action.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction.action.Disable();
-        jumpAction.action.Disable();
-        dashAction.action.Disable();
+        if (moveAction != null && moveAction.action != null) moveAction.action.Disable();
+        if (jumpAction != null && jumpAction.action != null) jumpAction.action.Disable();
+        if (dashAction != null && dashAction.action != null) dashAction.action.Disable();
     }
 //these are the main update and fixedupdate functions that handle player input and movementt
     private void Update()
@@ -228,6 +228,9 @@ public class PlayerMovement2D : MonoBehaviour
 
         bool jumpPressed = ReadJumpPressed();
         bool jumpHeld = ReadJumpHeld();
+
+        if (jumpAction == null || jumpAction.action == null)
+            Debug.LogWarning("[PlayerMovement] Jump Action is not assigned! Assign your jump Input Action in the Inspector (Player Movement 2D component → Input section).");
 
         if (jumpPressed)
         {
@@ -472,22 +475,25 @@ public class PlayerMovement2D : MonoBehaviour
 
     private Vector2 ReadMoveInput()
     {
+        if (moveAction == null || moveAction.action == null) return Vector2.zero;
         return moveAction.action.ReadValue<Vector2>();
     }
 
     private bool ReadJumpPressed()
     {
+        if (jumpAction == null || jumpAction.action == null) return false;
         return jumpAction.action.WasPressedThisFrame();
     }
 
     private bool ReadDashPressed()
     {
+        if (dashAction == null || dashAction.action == null) return false;
         return dashAction.action.WasPressedThisFrame();
     }
 
     private bool ReadJumpHeld()
     {
-        return jumpAction.action != null && jumpAction.action.IsPressed();
+        return jumpAction != null && jumpAction.action != null && jumpAction.action.IsPressed();
     }
 
     void Start()
