@@ -15,6 +15,7 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Allow changing horizontal direction while airborne.")]
     public bool airControl = true;
 
+<<<<<<< HEAD
     [Header("Friction / Ice Movement")]
     [Tooltip(
         "When ON, the player keeps sliding/coasting after you release the movement keys " +
@@ -31,6 +32,11 @@ public class PlayerMovement2D : MonoBehaviour
         "How fast the horizontal speed decays to zero while airborne when you release the movement keys. " +
         "0 = stops instantly when you let go. Higher = smoother slowdown. Only used when Ice Movement is OFF.")]
     public float airFriction = 0f;
+=======
+    [Header("Ice Movement")]
+    [Tooltip("When enabled, the player slides gradually to a stop when you release the movement keys (icey movement). When disabled, the player stops instantly with no sliding (no friction).")]
+    public bool enableIceMovement = true;
+>>>>>>> e02fbd6fef753a33236f2823a438ef30e38a4b16
 
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
@@ -345,6 +351,7 @@ public class PlayerMovement2D : MonoBehaviour
         // Normal movement (disabled while dashing or slamming)
         else if (!isDashing && (grounded || airControl))
         {
+<<<<<<< HEAD
             bool hasInput = Mathf.Abs(moveInput.x) > 0.01f;
 
             if (!hasInput && iceMovement)
@@ -365,6 +372,26 @@ public class PlayerMovement2D : MonoBehaviour
                     : Mathf.MoveTowards(Velocity.x, targetSpeed, decelRate * Time.fixedDeltaTime);
                 Velocity = new Vector2(newSpeed, Velocity.y);
             }
+=======
+            float targetSpeed = moveInput.x * moveSpeed;
+            float newSpeed;
+
+            if (!enableIceMovement)
+            {
+                // Ice movement disabled: no sliding / friction.
+                // Speed changes instantly, so releasing the movement keys stops the player immediately.
+                newSpeed = targetSpeed;
+            }
+            else
+            {
+                // Ice movement enabled: gradual acceleration/deceleration (friction).
+                newSpeed = acceleration <= 0f
+                    ? targetSpeed
+                    : Mathf.MoveTowards(Velocity.x, targetSpeed, acceleration * Time.fixedDeltaTime);
+            }
+
+            Velocity = new Vector2(newSpeed, Velocity.y);
+>>>>>>> e02fbd6fef753a33236f2823a438ef30e38a4b16
         }
 
         // Jump (supports double/multi-jump via maxJumpCount, with jumpInterval cooldown)
