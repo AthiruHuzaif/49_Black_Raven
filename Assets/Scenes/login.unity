@@ -206,7 +206,6 @@ GameObject:
   - component: {fileID: 158194609}
   - component: {fileID: 158194608}
   - component: {fileID: 158194607}
-  - component: {fileID: 158194611}
   - component: {fileID: 158194612}
   - component: {fileID: 158194613}
   - component: {fileID: 158194614}
@@ -303,22 +302,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &158194611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 158194606}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b85fa9b88ebf17d4b8cfe2f6343ffbdd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractiveMapParallax
-  viewportRect: {fileID: 2047239085}
-  mapRect: {fileID: 1917381552}
-  maxPanOffset: {x: 80, y: 80}
-  smoothSpeed: 6
 --- !u!114 &158194612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -334,7 +317,7 @@ MonoBehaviour:
   fadeOverlay: {fileID: 1527640368}
   fadeInDuration: 0.5
   fadeOutDuration: 0.5
-  defaultVariantGroup: {fileID: 0}
+  defaultVariantGroup: {fileID: 473551859}
   defaultVariantDelay: 0.5
   defaultVariantFadeDuration: 0.4
   mapRect: {fileID: 1917381552}
@@ -378,7 +361,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3a7eeab99ef5bd47a48c45e116d1a3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DemoVerLoginSceneController
-  loginDirector: {fileID: 158194612}
   titleSceneName: titlescreen
   startButton: {fileID: 1722933870}
   quitButton: {fileID: 1285262701}
@@ -879,6 +861,7 @@ GameObject:
   - component: {fileID: 1527640370}
   - component: {fileID: 1527640369}
   - component: {fileID: 1527640368}
+  - component: {fileID: 1527640371}
   m_Layer: 5
   m_Name: FadeOverlay
   m_TagString: Untagged
@@ -943,6 +926,18 @@ RectTransform:
   m_AnchoredPosition: {x: -0.00067139, y: -0.065735}
   m_SizeDelta: {x: 1754.3, y: 1039.9}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &1527640371
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1527640367}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1722933868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1278,7 +1273,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractiveMapParallax
   viewportRect: {fileID: 2047239085}
   mapRect: {fileID: 1917381552}
-  maxPanOffset: {x: 80, y: 80}
+  maxPanOffset: {x: 50, y: 50}
   smoothSpeed: 6
 --- !u!114 &2047239087
 MonoBehaviour:

@@ -742,7 +742,7 @@ MonoBehaviour:
   fadeInDuration: 0.5
   canvasRect: {fileID: 546110677}
   gridRect: {fileID: 439885233}
-  gridImage: {fileID: 0}
+  gridImage: {fileID: 439885234}
   gridStartScale: 1.6
   gridZoomDuration: 1
   titleCardRect: {fileID: 1894892461}
