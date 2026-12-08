@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,19 +13,17 @@ public class DemoVerSaveLoadManager : MonoBehaviour
 {
     public static DemoVerSaveLoadManager Instance { get; private set; }
 
-    [Header("SaveLoader Toggle (Turn OFF during normal dev, ON to test persistence)")]
+    [Header("SaveLoader Toggle")]
     [SerializeField] private bool enableSaveLoader = true;
 
-    [Header("Single Tracked Variable")]
+    [Header("Tracked Variable")]
     [SerializeField] private int labrii = 0;
 
-    [Header("Lacklustre Display (Optional)")]
-    [SerializeField] private TMP_Text labriiDisplayText;
-
-    private string SaveFilePath => Path.Combine(Application.persistentDataPath, "demover_labrii.json");
+    // Any number of TMP displays across any scene can listen to this
+    public event Action<int> OnLabriiChanged;
 
     public int Labrii => labrii;
-    public bool IsSaveLoaderEnabled => enableSaveLoader;
+    private string SaveFilePath => Path.Combine(Application.persistentDataPath, "demover_labrii.json");
 
     private void Awake()
     {
@@ -43,67 +40,43 @@ public class DemoVerSaveLoadManager : MonoBehaviour
             LoadLabrii();
         else
             labrii = 0;
-
-        RefreshDisplay();
     }
 
     private void Update()
     {
-        // Supports Unity 6 New Input System and legacy Input Manager
         bool kPressed = Keyboard.current != null
             ? Keyboard.current.kKey.wasPressedThisFrame
             : Input.GetKeyDown(KeyCode.K);
 
         if (kPressed)
-        {
             AddLabrii(27);
-        }
     }
 
     public void AddLabrii(int amount)
     {
         labrii += amount;
-        RefreshDisplay();
+        OnLabriiChanged?.Invoke(labrii);
 
         if (enableSaveLoader)
             SaveLabrii();
     }
 
-    public void SetSaveLoaderEnabled(bool isEnabled)
-    {
-        enableSaveLoader = isEnabled;
-        if (enableSaveLoader)
-        {
-            LoadLabrii();
-            RefreshDisplay();
-        }
-    }
-
     public void SaveLabrii()
     {
         if (!enableSaveLoader) return;
-
         DemoLabriiSaveData data = new DemoLabriiSaveData { labrii = labrii };
         File.WriteAllText(SaveFilePath, JsonUtility.ToJson(data, true));
     }
 
     public void LoadLabrii()
     {
-        if (!enableSaveLoader) return;
+        if (!enableSaveLoader || !File.Exists(SaveFilePath)) return;
 
-        if (File.Exists(SaveFilePath))
-        {
-            string json = File.ReadAllText(SaveFilePath);
-            DemoLabriiSaveData data = JsonUtility.FromJson<DemoLabriiSaveData>(json);
-            if (data != null)
-                labrii = data.labrii;
-        }
-    }
+        DemoLabriiSaveData data = JsonUtility.FromJson<DemoLabriiSaveData>(File.ReadAllText(SaveFilePath));
+        if (data != null)
+            labrii = data.labrii;
 
-    public void RefreshDisplay()
-    {
-        if (labriiDisplayText != null)
-            labriiDisplayText.text = $"Labrii: {labrii}";
+        OnLabriiChanged?.Invoke(labrii);
     }
 
     private void OnApplicationQuit()
