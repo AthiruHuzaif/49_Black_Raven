@@ -60,6 +60,9 @@ public class M1Attack : MonoBehaviour
     [Tooltip("Color of the debug hitbox visual.")]
     public Color hitboxDebugColor = new Color(1f, 0.5f, 0f, 0.8f);
 
+    [Tooltip("Thickness of the debug hitbox outline lines.")]
+    public float debugLineWidth = 0.05f;
+
     [Serializable]
     public class AttackEvent : UnityEngine.Events.UnityEvent { }
 
@@ -287,8 +290,8 @@ public class M1Attack : MonoBehaviour
         debugHitboxVisual.hideFlags = HideFlags.None;
 
         debugLineRenderer = debugHitboxVisual.AddComponent<LineRenderer>();
-        debugLineRenderer.startWidth = 0.05f;
-        debugLineRenderer.endWidth = 0.05f;
+        debugLineRenderer.startWidth = debugLineWidth;
+        debugLineRenderer.endWidth = debugLineWidth;
         debugLineRenderer.useWorldSpace = false;
         debugLineRenderer.loop = true;
         debugLineRenderer.startColor = hitboxDebugColor;
@@ -322,13 +325,16 @@ public class M1Attack : MonoBehaviour
         go.transform.position = center;
 
         LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.startWidth = 0.05f;
-        lr.endWidth = 0.05f;
+        lr.startWidth = debugLineWidth;
+        lr.endWidth = debugLineWidth;
         lr.useWorldSpace = false;
         lr.loop = true;
         lr.startColor = hitboxDebugColor;
         lr.endColor = hitboxDebugColor;
         lr.material = new Material(Shader.Find("Sprites/Default"));
+
+        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
+        float dir = isFacingRight ? 1f : -1f;
 
         // Set point count based on collider type
         if (debugColliderType == DebugColliderType.Box)
@@ -339,9 +345,6 @@ public class M1Attack : MonoBehaviour
         {
             lr.positionCount = 33; // circle segments
         }
-
-        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
-        float dir = isFacingRight ? 1f : -1f;
 
         // Draw outline based on actual collider type
         if (debugColliderType == DebugColliderType.Circle)

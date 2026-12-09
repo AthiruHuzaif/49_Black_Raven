@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 17115072}
   - component: {fileID: 17115071}
   - component: {fileID: 17115073}
-  m_Layer: 3
+  m_Layer: 6
   m_Name: tile1placeholder_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -529,12 +529,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80d2a869bfd1f8c41913c6fe698486e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  currentHp: 3
-  maxHp: 3
+  currentHp: 10
+  maxHp: 10
   deathEffect: {fileID: 0}
   destroyDelay: 0
-  enemyHitbox: {fileID: 0}
-  showHitboxGizmo: 1
+  enemyHitbox: {fileID: 1040497379}
+  showHitboxGizmo: 0
 --- !u!1 &939305629
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,6 +691,84 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.057306, y: 8.618676}
   m_EdgeRadius: 0
+--- !u!1 &1392846227
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1392846228}
+  - component: {fileID: 1392846229}
+  m_Layer: 0
+  m_Name: skillhitbox1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1392846228
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1392846227}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1551375761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &1392846229
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1392846227}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 15.367791, y: 2.8104935}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 22.452143, y: 29.649998}
+  m_EdgeRadius: 0
 --- !u!1 &1551375755
 GameObject:
   m_ObjectHideFlags: 0
@@ -706,6 +784,7 @@ GameObject:
   - component: {fileID: 1551375757}
   - component: {fileID: 1551375756}
   - component: {fileID: 1551375762}
+  - component: {fileID: 1551375763}
   m_Layer: 0
   m_Name: placeholdermc_0
   m_TagString: Player
@@ -725,12 +804,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc4f6c96c8324104ba0b3270ac487aa6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  moveSpeed: 40
-  acceleration: 140
+  moveSpeed: 50
+  acceleration: 130
   airControl: 1
   iceMovement: 0
-  groundFriction: 100
-  airFriction: 50
+  groundFriction: 150
+  airFriction: 100
   jumpHeight: 6
   maxJumpCount: 3
   jumpInterval: 0
@@ -738,7 +817,7 @@ MonoBehaviour:
   jumpBufferTime: 0.08
   variableJumpHeight: 1
   jumpCutMultiplier: 0.5
-  fastFallMultiplier: 2.5
+  fastFallMultiplier: 4
   dashSpeed: 60
   dashDuration: 0.25
   dashCooldown: 0.5
@@ -753,7 +832,7 @@ MonoBehaviour:
   groundCheckRadius: 0.15
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
   flipSprite: 1
   moveAction: {fileID: -1680190386980627800, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   jumpAction: {fileID: -2099379676528639254, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
@@ -926,6 +1005,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 939305630}
+  - {fileID: 1392846228}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1551375762
@@ -946,7 +1026,7 @@ MonoBehaviour:
   attackDuration: 0.1
   hitboxOrigin: {fileID: 939305630}
   hitboxRadius: 1.5
-  hitboxOffset: {x: 1, y: 0}
+  hitboxOffset: {x: 0, y: 0}
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -958,9 +1038,39 @@ MonoBehaviour:
   showHitboxInPlay: 1
   showHitboxDebug: 1
   hitboxDebugColor: {r: 1, g: 0.5, b: 0, a: 0.8}
+  debugLineWidth: 0.5
   onAttackStarted:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1551375763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551375755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c0719fa7940464d9d4f7692f2c5527, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillAttacks
+  skillAction: {fileID: 9018798465754315730, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
+  skillDamage: 5
+  skillCooldown: 0.3
+  skillDuration: 0.3
+  hitboxOrigin: {fileID: 1392846228}
+  hitboxRadius: 2
+  hitboxOffset: {x: 0, y: 0}
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  enemyTag: Enemy
+  damageMessage: TakeDamage
+  showHitboxGizmo: 1
+  showHitboxInPlay: 1
+  showHitboxDebug: 1
+  hitboxDebugColor: {r: 0.2, g: 0.6, b: 1, a: 0.8}
+  debugLineWidth: 0.5
 --- !u!1 &1580103216
 GameObject:
   m_ObjectHideFlags: 0
@@ -972,7 +1082,7 @@ GameObject:
   - component: {fileID: 1580103219}
   - component: {fileID: 1580103218}
   - component: {fileID: 1580103217}
-  m_Layer: 3
+  m_Layer: 6
   m_Name: tile1placeholder_0 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
