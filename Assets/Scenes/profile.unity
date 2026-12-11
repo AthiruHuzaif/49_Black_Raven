@@ -341,13 +341,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProfileScreenDirector
   fadeOverlay: {fileID: 1527640368}
-  fadeInDuration: 0.5
-  fadeOutDuration: 0.5
+  fadeInDuration: 0.35
+  fadeOutDuration: 0.35
   mapRect: {fileID: 1917381552}
   mapParallax: {fileID: 2047239086}
   canvsideGroup: {fileID: 473551859}
-  panelRevealDelay: 0.5
-  panelFadeDuration: 0.5
+  panelRevealDelay: 0.15
+  panelFadeDuration: 0.3
   titlescreenSceneName: titlescreen
 --- !u!1 &256737775
 GameObject:
@@ -536,16 +536,16 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 399776338}
-  - {fileID: 1285262700}
-  - {fileID: 1722933869}
   - {fileID: 45517265}
   - {fileID: 1783032658}
+  - {fileID: 1285262700}
+  - {fileID: 1722933869}
   m_Father: {fileID: 158194610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: -0.00012207031, y: -0.005004883}
-  m_SizeDelta: {x: 85.4247, y: 590}
+  m_SizeDelta: {x: 85.4247, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &473551856
 MonoBehaviour:
@@ -796,7 +796,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1285262702}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 158194614}
+        m_TargetAssemblyTypeName: ProfileScreenDirector, Assembly-CSharp
+        m_MethodName: QuitGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1285262702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -906,10 +918,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 158194610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.00067139, y: -0.065735}
-  m_SizeDelta: {x: 1754.3, y: 1039.9}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -0.0006713867, y: -0.06573486}
+  m_SizeDelta: {x: 758.30005, y: 449.90002}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &1527640371
 CanvasGroup:
@@ -1004,7 +1016,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1722933871}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 158194614}
+        m_TargetAssemblyTypeName: ProfileScreenDirector, Assembly-CSharp
+        m_MethodName: StartToTitleScreen
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
 --- !u!114 &1722933871
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1151,10 +1175,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2047239085}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 4.7650146, y: -519.6743}
-  m_SizeDelta: {x: 1980.038, y: 999.5756}
+  m_AnchoredPosition: {x: 4.7650146, y: 0.3256836}
+  m_SizeDelta: {x: 1980.038, y: -40.424377}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &1917381553
 CanvasGroup:
@@ -1239,10 +1263,10 @@ RectTransform:
   - {fileID: 1917381552}
   m_Father: {fileID: 158194610}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -295.13}
-  m_SizeDelta: {x: 1983, y: 1040.2}
+  m_SizeDelta: {x: 986, y: 1040.2}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &2047239086
 MonoBehaviour:
