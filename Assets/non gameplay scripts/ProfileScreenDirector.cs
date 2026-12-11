@@ -7,8 +7,8 @@ public class ProfileScreenDirector : MonoBehaviour
 {
     [Header("Fade Overlay")]
     [SerializeField] private Image fadeOverlay;
-    [SerializeField] private float fadeInDuration = 0.5f;
-    [SerializeField] private float fadeOutDuration = 0.5f;
+    [SerializeField] private float fadeInDuration = 0.35f;
+    [SerializeField] private float fadeOutDuration = 0.35f;
 
     [Header("Map Parallax")]
     [SerializeField] private RectTransform mapRect;
@@ -16,8 +16,8 @@ public class ProfileScreenDirector : MonoBehaviour
 
     [Header("Side Panel (canvside)")]
     [SerializeField] private CanvasGroup canvsideGroup;
-    [SerializeField] private float panelRevealDelay = 0.5f;
-    [SerializeField] private float panelFadeDuration = 0.5f;
+    [SerializeField] private float panelRevealDelay = 0.15f;
+    [SerializeField] private float panelFadeDuration = 0.3f;
 
     [Header("Target Scene")]
     [SerializeField] private string titlescreenSceneName = "titlescreen";
@@ -35,14 +35,17 @@ public class ProfileScreenDirector : MonoBehaviour
         if (fadeOverlay != null)
         {
             fadeOverlay.gameObject.SetActive(true);
+            fadeOverlay.raycastTarget = false; // Never block UI clicks
             Color c = fadeOverlay.color;
             c.a = 1f;
             fadeOverlay.color = c;
         }
 
+        // Initialize map parallax immediately on frame 0 so there is zero delay
         if (mapParallax != null)
         {
-            mapParallax.SetInteractive(false);
+            if (mapRect != null) mapParallax.UpdateBasePosition(mapRect.anchoredPosition);
+            mapParallax.SetInteractive(true);
         }
 
         if (canvsideGroup != null)
@@ -55,18 +58,17 @@ public class ProfileScreenDirector : MonoBehaviour
 
     private IEnumerator RunProfileIntroSequence()
     {
-        yield return StartCoroutine(FadeInRoutine());
-
-        if (mapParallax != null)
-        {
-            if (mapRect != null) mapParallax.UpdateBasePosition(mapRect.anchoredPosition);
-            mapParallax.SetInteractive(true);
-        }
+        // Run fade-in concurrently instead of blocking the timeline
+        StartCoroutine(FadeInRoutine());
 
         yield return new WaitForSeconds(panelRevealDelay);
 
         if (canvsideGroup != null)
         {
+            // Enable interaction immediately as panel appears
+            canvsideGroup.interactable = true;
+            canvsideGroup.blocksRaycasts = true;
+
             float elapsed = 0f;
             while (elapsed < panelFadeDuration)
             {
@@ -76,8 +78,6 @@ public class ProfileScreenDirector : MonoBehaviour
             }
 
             canvsideGroup.alpha = 1f;
-            canvsideGroup.interactable = true;
-            canvsideGroup.blocksRaycasts = true;
         }
     }
 
@@ -104,6 +104,7 @@ public class ProfileScreenDirector : MonoBehaviour
     // Assign to canvside -> start button OnClick()
     public void StartToTitleScreen()
     {
+        Debug.Log("[ProfileScreenDirector] Start button clicked!");
         if (isTransitioning) return;
         StartCoroutine(FadeOutAndLoadRoutine(titlescreenSceneName));
     }
@@ -111,7 +112,7 @@ public class ProfileScreenDirector : MonoBehaviour
     // Assign to canvside -> exit button OnClick()
     public void QuitGame()
     {
-        Debug.Log("[ProfileScreenDirector] Exiting application...");
+        Debug.Log("[ProfileScreenDirector] Exit button clicked!");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -149,11 +150,4 @@ public class ProfileScreenDirector : MonoBehaviour
 
         SceneManager.LoadScene(sceneName);
     }
-
-    // Standalone Inspector Test Hooks
-    [ContextMenu("Test: Start To TitleScreen")]
-    private void TestStart() => StartToTitleScreen();
-
-    [ContextMenu("Test: Quit Game")]
-    private void TestQuit() => QuitGame();
 }
