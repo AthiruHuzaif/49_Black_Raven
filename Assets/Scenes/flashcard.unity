@@ -185,6 +185,7 @@ MonoBehaviour:
   - id: akasa_level
     category: progression
     defaultValue: 1
+  autoLoadLastProfileOnBoot: 1
   activeProfileName: 
   liveInspectorView: []
   testProfileName: 
