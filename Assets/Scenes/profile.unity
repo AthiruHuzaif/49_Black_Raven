@@ -340,13 +340,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60cab187daca8754c8fbd5152148adb1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProfileScreenDirector
-  fadeOverlay: {fileID: 1527640371}
-  defaultSidePanel: {fileID: 473551859}
-  mapParallaxScript: {fileID: 2047239087}
-  fadeDuration: 0.5
+  fadeOverlay: {fileID: 1527640368}
+  fadeInDuration: 0.5
+  fadeOutDuration: 0.5
+  mapRect: {fileID: 1917381552}
+  mapParallax: {fileID: 2047239086}
+  canvsideGroup: {fileID: 473551859}
   panelRevealDelay: 0.5
-  nextSceneName: titlescreen
-  logSequenceSteps: 1
+  panelFadeDuration: 0.5
+  titlescreenSceneName: titlescreen
 --- !u!1 &256737775
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,77 +1,117 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class ProfileScreenDirector : MonoBehaviour
 {
-    [Header("Scene Visual References")]
-    [SerializeField] private CanvasGroup fadeOverlay;
-    [SerializeField] private CanvasGroup defaultSidePanel; // e.g., canvside
-    [SerializeField] private MonoBehaviour mapParallaxScript; // drag InteractiveMapParallax here
+    [Header("Fade Overlay")]
+    [SerializeField] private Image fadeOverlay;
+    [SerializeField] private float fadeInDuration = 0.5f;
+    [SerializeField] private float fadeOutDuration = 0.5f;
 
-    [Header("Timing & Target Scene")]
-    [SerializeField] private float fadeDuration = 0.5f;
+    [Header("Map Parallax")]
+    [SerializeField] private RectTransform mapRect;
+    [SerializeField] private InteractiveMapParallax mapParallax;
+
+    [Header("Side Panel (canvside)")]
+    [SerializeField] private CanvasGroup canvsideGroup;
     [SerializeField] private float panelRevealDelay = 0.5f;
-    [SerializeField] private string nextSceneName = "titlescreen";
+    [SerializeField] private float panelFadeDuration = 0.5f;
 
-    [Header("Diagnostics")]
-    [SerializeField] private bool logSequenceSteps = true;
+    [Header("Target Scene")]
+    [SerializeField] private string titlescreenSceneName = "titlescreen";
 
     private bool isTransitioning = false;
 
     private void Start()
     {
-        if (defaultSidePanel != null)
-        {
-            defaultSidePanel.alpha = 0f;
-            defaultSidePanel.interactable = false;
-            defaultSidePanel.blocksRaycasts = false;
-        }
-
-        if (mapParallaxScript != null)
-            mapParallaxScript.enabled = false;
-
-        StartCoroutine(IntroSequence());
+        SetupInitialStates();
+        StartCoroutine(RunProfileIntroSequence());
     }
 
-    private IEnumerator IntroSequence()
+    private void SetupInitialStates()
     {
-        LogStep("1/3 Fading in from black overlay...");
         if (fadeOverlay != null)
         {
-            fadeOverlay.blocksRaycasts = true;
-            yield return FadeCanvasGroup(fadeOverlay, 1f, 0f, fadeDuration);
-            fadeOverlay.blocksRaycasts = false;
+            fadeOverlay.gameObject.SetActive(true);
+            Color c = fadeOverlay.color;
+            c.a = 1f;
+            fadeOverlay.color = c;
         }
 
-        if (mapParallaxScript != null)
+        if (mapParallax != null)
         {
-            mapParallaxScript.enabled = true;
-            LogStep("2/3 InteractiveMapParallax enabled.");
+            mapParallax.SetInteractive(false);
+        }
+
+        if (canvsideGroup != null)
+        {
+            canvsideGroup.alpha = 0f;
+            canvsideGroup.interactable = false;
+            canvsideGroup.blocksRaycasts = false;
+        }
+    }
+
+    private IEnumerator RunProfileIntroSequence()
+    {
+        yield return StartCoroutine(FadeInRoutine());
+
+        if (mapParallax != null)
+        {
+            if (mapRect != null) mapParallax.UpdateBasePosition(mapRect.anchoredPosition);
+            mapParallax.SetInteractive(true);
         }
 
         yield return new WaitForSeconds(panelRevealDelay);
 
-        if (defaultSidePanel != null)
+        if (canvsideGroup != null)
         {
-            LogStep("3/3 Revealing side menu panel.");
-            yield return FadeCanvasGroup(defaultSidePanel, 0f, 1f, fadeDuration);
-            defaultSidePanel.interactable = true;
-            defaultSidePanel.blocksRaycasts = true;
+            float elapsed = 0f;
+            while (elapsed < panelFadeDuration)
+            {
+                elapsed += Time.deltaTime;
+                canvsideGroup.alpha = Mathf.Lerp(0f, 1f, Mathf.Clamp01(elapsed / panelFadeDuration));
+                yield return null;
+            }
+
+            canvsideGroup.alpha = 1f;
+            canvsideGroup.interactable = true;
+            canvsideGroup.blocksRaycasts = true;
         }
     }
 
-    // Wire directly to your Start button
-    public void OnClickStartToTitle()
+    private IEnumerator FadeInRoutine()
     {
-        if (isTransitioning) return;
-        StartCoroutine(ExitToSceneSequence(nextSceneName));
+        if (fadeOverlay == null) yield break;
+
+        float elapsed = 0f;
+        Color c = fadeOverlay.color;
+
+        while (elapsed < fadeInDuration)
+        {
+            elapsed += Time.deltaTime;
+            c.a = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / fadeInDuration));
+            fadeOverlay.color = c;
+            yield return null;
+        }
+
+        c.a = 0f;
+        fadeOverlay.color = c;
+        fadeOverlay.gameObject.SetActive(false);
     }
 
-    // Wire directly to your Quit / Exit button
-    public void OnClickQuit()
+    // Assign to canvside -> start button OnClick()
+    public void StartToTitleScreen()
     {
-        LogStep("Quit requested.");
+        if (isTransitioning) return;
+        StartCoroutine(FadeOutAndLoadRoutine(titlescreenSceneName));
+    }
+
+    // Assign to canvside -> exit button OnClick()
+    public void QuitGame()
+    {
+        Debug.Log("[ProfileScreenDirector] Exiting application...");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -79,39 +119,41 @@ public class ProfileScreenDirector : MonoBehaviour
 #endif
     }
 
-    private IEnumerator ExitToSceneSequence(string targetScene)
+    private IEnumerator FadeOutAndLoadRoutine(string sceneName)
     {
         isTransitioning = true;
-        LogStep($"Transitioning to '{targetScene}'...");
+
+        if (canvsideGroup != null)
+        {
+            canvsideGroup.interactable = false;
+            canvsideGroup.blocksRaycasts = false;
+        }
 
         if (fadeOverlay != null)
         {
-            fadeOverlay.blocksRaycasts = true;
-            yield return FadeCanvasGroup(fadeOverlay, fadeOverlay.alpha, 1f, fadeDuration);
+            fadeOverlay.gameObject.SetActive(true);
+            float elapsed = 0f;
+            Color c = fadeOverlay.color;
+
+            while (elapsed < fadeOutDuration)
+            {
+                elapsed += Time.deltaTime;
+                c.a = Mathf.Lerp(0f, 1f, Mathf.Clamp01(elapsed / fadeOutDuration));
+                fadeOverlay.color = c;
+                yield return null;
+            }
+
+            c.a = 1f;
+            fadeOverlay.color = c;
         }
 
-        SceneManager.LoadScene(targetScene);
+        SceneManager.LoadScene(sceneName);
     }
 
-    private IEnumerator FadeCanvasGroup(CanvasGroup cg, float start, float end, float duration)
-    {
-        float elapsed = 0f;
-        cg.alpha = start;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            cg.alpha = Mathf.Lerp(start, end, Mathf.Clamp01(elapsed / duration));
-            yield return null;
-        }
-        cg.alpha = end;
-    }
+    // Standalone Inspector Test Hooks
+    [ContextMenu("Test: Start To TitleScreen")]
+    private void TestStart() => StartToTitleScreen();
 
-    private void LogStep(string msg)
-    {
-        if (logSequenceSteps)
-            Debug.Log($"[ProfileDirector] {msg}");
-    }
-
-    [ContextMenu("Test: Trigger Start -> TitleScreen Transition")]
-    private void TestStartTransition() => OnClickStartToTitle();
+    [ContextMenu("Test: Quit Game")]
+    private void TestQuit() => QuitGame();
 }
