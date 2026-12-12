@@ -253,7 +253,8 @@ public class M1Attack : MonoBehaviour
             ? Mathf.Max(hitboxCollider.bounds.size.x, hitboxCollider.bounds.size.y) * 0.5f
             : hitboxRadius;
 
-        int count = Physics2D.OverlapCircleNonAlloc(hitCenter, hitRadius, overlapResults, hitLayers);
+        var filter = new ContactFilter2D { layerMask = hitLayers, useTriggers = false };
+        int count = Physics2D.OverlapCircle(hitCenter, hitRadius, filter, overlapResults);
 
         for (int i = 0; i < count; i++)
         {

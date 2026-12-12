@@ -1,2 +1,16 @@
 fileFormatVersion: 2
 guid: fc4f6c96c8324104ba0b3270ac487aa6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - groundCheck: {instanceID: 0}
+  - moveAction: {fileID: -1680190386980627800, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
+  - jumpAction: {fileID: -2099379676528639254, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
+  - dashAction: {fileID: 6276339513826019528, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
+  - m1attack: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
