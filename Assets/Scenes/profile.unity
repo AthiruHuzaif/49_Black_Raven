@@ -283,6 +283,7 @@ GameObject:
   - component: {fileID: 158194607}
   - component: {fileID: 158194613}
   - component: {fileID: 158194614}
+  - component: {fileID: 158194615}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -433,6 +434,30 @@ MonoBehaviour:
   panelRevealDelay: 0.15
   panelFadeDuration: 0.3
   titlescreenSceneName: titlescreen
+--- !u!114 &158194615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158194606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ec7fc74a0ab634ca78c79458c7c254, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProfileCreateUI
+  panelSwitcher: {fileID: 158194613}
+  sideMenuVariantId: canvside
+  createVariantId: canvcreate
+  profileNameInput: {fileID: 1718215642}
+  feedbackText: {fileID: 965152129}
+  activeProfileBadge: {fileID: 965152129}
+  notificationBanner: {fileID: 0}
+  bannerText: {fileID: 0}
+  bannerHiddenY: 0
+  bannerShownY: 0
+  bannerHoldDuration: 0
+  testSimulatedInputName: 
 --- !u!1 &256737775
 GameObject:
   m_ObjectHideFlags: 0
@@ -628,7 +653,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 279991968}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -710,7 +735,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Enter text...
+  m_text: CHOOSE A NICKNAME...
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1119,7 +1144,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 473551854}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -1281,8 +1306,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190335
+  m_fontColor: {r: 1, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2534,7 +2559,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1951784673}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -2595,7 +2620,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0

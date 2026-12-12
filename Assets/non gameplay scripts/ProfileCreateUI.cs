@@ -15,12 +15,12 @@ public class ProfileCreateUI : MonoBehaviour
     [SerializeField] private TMP_Text feedbackText;
     [SerializeField] private TMP_Text activeProfileBadge; // Optional text on canvside showing active profile
 
-    [Header("Optional Top-Drop Notification Banner")]
+    [Header("Coming Soon")]
     [SerializeField] private RectTransform notificationBanner;
     [SerializeField] private TMP_Text bannerText;
-    [SerializeField] private float bannerHiddenY = 120f;
-    [SerializeField] private float bannerShownY = -40f;
-    [SerializeField] private float bannerHoldDuration = 2.0f;
+    [SerializeField] private float bannerHiddenY = 0;
+    [SerializeField] private float bannerShownY = 0;
+    [SerializeField] private float bannerHoldDuration = 0;
 
     [Header("Standalone Test Bench")]
     [SerializeField] private string testSimulatedInputName = "Valkyrie07";
