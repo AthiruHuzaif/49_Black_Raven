@@ -1,16 +1,30 @@
+using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ProfileSlotItem : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private Button selectButton;
+    [SerializeField] private TMP_Text profileNameText;
+    [SerializeField] private TMP_Text timestampText; // Optional
 
-    // Update is called once per frame
-    void Update()
+    public void Bind(ProfileSavePayload payload, Action<string> onSelectCallback)
     {
-        
+        if (profileNameText != null)
+            profileNameText.text = payload.profileName;
+
+        if (timestampText != null)
+            timestampText.text = string.IsNullOrEmpty(payload.lastSavedUtc) ? "NEW RECORD" : payload.lastSavedUtc;
+
+        if (selectButton == null)
+            selectButton = GetComponent<Button>();
+
+        if (selectButton != null)
+        {
+            selectButton.onClick.RemoveAllListeners();
+            string targetName = payload.profileName;
+            selectButton.onClick.AddListener(() => onSelectCallback?.Invoke(targetName));
+        }
     }
 }
