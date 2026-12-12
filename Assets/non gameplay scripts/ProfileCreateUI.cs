@@ -5,9 +5,10 @@ using UnityEngine;
 
 public class ProfileCreateUI : MonoBehaviour
 {
-    [Header("Panels (CanvasGroups)")]
-    [SerializeField] private CanvasGroup canvsideGroup;
-    [SerializeField] private CanvasGroup canvcreateGroup;
+    [Header("Panel Switcher Integration")]
+    [SerializeField] private TitlePanelSwitcher panelSwitcher;
+    [SerializeField] private string sideMenuVariantId = "canvside";
+    [SerializeField] private string createVariantId = "canvcreate";
 
     [Header("Create Profile UI Elements")]
     [SerializeField] private TMP_InputField profileNameInput;
@@ -28,7 +29,6 @@ public class ProfileCreateUI : MonoBehaviour
 
     private void Start()
     {
-        SetPanelVisible(canvcreateGroup, false);
         if (feedbackText != null) feedbackText.text = "";
         RefreshActiveBadge();
 
@@ -47,23 +47,24 @@ public class ProfileCreateUI : MonoBehaviour
         RefreshActiveBadge();
     }
 
-    // Wire to canvside -> "Create Profile" button OnClick()
+    // Wire to canvside -> "Create" button OnClick() (or let TitlePanelSwitcher openButtons trigger ShowVariant)
     public void OpenCreatePanel()
     {
         if (profileNameInput != null) profileNameInput.text = "";
         if (feedbackText != null) feedbackText.text = "";
 
-        SetPanelVisible(canvsideGroup, false);
-        SetPanelVisible(canvcreateGroup, true);
+        if (panelSwitcher != null)
+            panelSwitcher.ShowVariant(createVariantId);
 
-        if (profileNameInput != null) profileNameInput.ActivateInputField();
+        if (profileNameInput != null)
+            profileNameInput.ActivateInputField();
     }
 
     // Wire to canvcreate -> "Cancel / Back" button OnClick()
     public void CloseCreatePanel()
     {
-        SetPanelVisible(canvcreateGroup, false);
-        SetPanelVisible(canvsideGroup, true);
+        if (panelSwitcher != null)
+            panelSwitcher.ShowVariant(sideMenuVariantId);
     }
 
     // Wire to canvcreate -> "Confirm / Create" button OnClick()
@@ -83,7 +84,6 @@ public class ProfileCreateUI : MonoBehaviour
             return;
         }
 
-        // Prevent overwriting an existing save file accidentally
         string targetPath = SaveVault.Instance.GetProfileFilePath(rawName);
         if (File.Exists(targetPath))
         {
@@ -91,14 +91,12 @@ public class ProfileCreateUI : MonoBehaviour
             return;
         }
 
-        // Create and save the new profile in SaveVault
         SaveVault.Instance.CreateNewProfile(rawName);
         RefreshActiveBadge();
 
         Debug.Log($"[ProfileCreateUI] Profile '{rawName}' created and activated.");
         ShowBanner($"OPERATOR PROFILE CREATED: {rawName.ToUpper()}");
 
-        // Return to canvside ready to hit Start
         CloseCreatePanel();
     }
 
@@ -116,14 +114,6 @@ public class ProfileCreateUI : MonoBehaviour
     {
         if (feedbackText != null) feedbackText.text = message;
         Debug.Log($"[ProfileCreateUI] {message}");
-    }
-
-    private void SetPanelVisible(CanvasGroup cg, bool visible)
-    {
-        if (cg == null) return;
-        cg.alpha = visible ? 1f : 0f;
-        cg.interactable = visible;
-        cg.blocksRaycasts = visible;
     }
 
     private void ShowBanner(string message)
@@ -159,7 +149,7 @@ public class ProfileCreateUI : MonoBehaviour
 
     // --- Standalone Inspector Test Bench ---
 
-    [ContextMenu("Test 1: Open Create Panel")]
+    [ContextMenu("Test 1: Slide Open Create Panel")]
     private void TestOpenPanel() => OpenCreatePanel();
 
     [ContextMenu("Test 2: Simulate Typing & Creating Profile")]
