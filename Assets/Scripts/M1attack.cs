@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -60,6 +60,9 @@ public class M1Attack : MonoBehaviour
     [Tooltip("Color of the debug hitbox visual.")]
     public Color hitboxDebugColor = new Color(1f, 0.5f, 0f, 0.8f);
 
+    [Tooltip("Thickness of the debug hitbox outline lines.")]
+    public float debugLineWidth = 0.05f;
+
     [Serializable]
     public class AttackEvent : UnityEngine.Events.UnityEvent { }
 
@@ -68,6 +71,7 @@ public class M1Attack : MonoBehaviour
 
     private float attackTimer;
     private float attackActiveTimer; // counts down while attack hitbox is active
+    private PlayerMovement2D movement;
     private bool facingRight = true;
     private SpriteRenderer spriteRenderer;
     private readonly Collider2D[] overlapResults = new Collider2D[16];
@@ -86,8 +90,8 @@ public class M1Attack : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (hitboxOrigin == null) hitboxOrigin = transform;
 
-        // Store the initial offset from this transform to hitboxOrigin (your swordhitbox)
-        // so we can flip it correctly when the player changes direction.
+        // Store the initial offset from this transform to hitboxOrigin (swordhitbox)
+        // so it can flip it correctly when the player changes direction.
         if (hitboxOrigin != null)
         {
             hitboxOriginOffset = hitboxOrigin.position - transform.position;
@@ -103,6 +107,10 @@ public class M1Attack : MonoBehaviour
                     ? DebugColliderType.Box 
                     : DebugColliderType.Polygon;
         }
+
+        movement = GetComponent<PlayerMovement2D>();
+        if (movement == null)
+            Debug.LogWarning("[M1Attack] No PlayerMovement2D found on this GameObject. Dash cancel will not work. Make sure both scripts are on the same object.");
     }
 
     private void OnEnable()
@@ -186,6 +194,10 @@ public class M1Attack : MonoBehaviour
 
     private void PerformAttack()
     {
+        // Cancel dash into attack (keeps combat snappy)
+        if (movement != null && movement.CanCancelDash)
+            movement.CancelDash();
+
         attackTimer = attackCooldown;
         attackActiveTimer = attackDuration;
         damagedRoots.Clear();
@@ -231,11 +243,9 @@ public class M1Attack : MonoBehaviour
         // Check for enemies immediately on attack
         CheckAttackHits(hitCenter);
     }
-
-    /// <summary>
+    
     /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this attack.
     /// Called once when attack starts, then every frame while attackActiveTimer > 0.
-    /// </summary>
     private void CheckAttackHits(Vector2 hitCenter)
     {
         // Use the actual Collider2D on swordhitbox (hitboxOrigin) as the hitbox
@@ -243,7 +253,8 @@ public class M1Attack : MonoBehaviour
             ? Mathf.Max(hitboxCollider.bounds.size.x, hitboxCollider.bounds.size.y) * 0.5f
             : hitboxRadius;
 
-        int count = Physics2D.OverlapCircleNonAlloc(hitCenter, hitRadius, overlapResults, hitLayers);
+        var filter = new ContactFilter2D { layerMask = hitLayers, useTriggers = false };
+        int count = Physics2D.OverlapCircle(hitCenter, hitRadius, filter, overlapResults);
 
         for (int i = 0; i < count; i++)
         {
@@ -280,8 +291,8 @@ public class M1Attack : MonoBehaviour
         debugHitboxVisual.hideFlags = HideFlags.None;
 
         debugLineRenderer = debugHitboxVisual.AddComponent<LineRenderer>();
-        debugLineRenderer.startWidth = 0.05f;
-        debugLineRenderer.endWidth = 0.05f;
+        debugLineRenderer.startWidth = debugLineWidth;
+        debugLineRenderer.endWidth = debugLineWidth;
         debugLineRenderer.useWorldSpace = false;
         debugLineRenderer.loop = true;
         debugLineRenderer.startColor = hitboxDebugColor;
@@ -315,13 +326,16 @@ public class M1Attack : MonoBehaviour
         go.transform.position = center;
 
         LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.startWidth = 0.05f;
-        lr.endWidth = 0.05f;
+        lr.startWidth = debugLineWidth;
+        lr.endWidth = debugLineWidth;
         lr.useWorldSpace = false;
         lr.loop = true;
         lr.startColor = hitboxDebugColor;
         lr.endColor = hitboxDebugColor;
         lr.material = new Material(Shader.Find("Sprites/Default"));
+
+        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
+        float dir = isFacingRight ? 1f : -1f;
 
         // Set point count based on collider type
         if (debugColliderType == DebugColliderType.Box)
@@ -332,9 +346,6 @@ public class M1Attack : MonoBehaviour
         {
             lr.positionCount = 33; // circle segments
         }
-
-        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
-        float dir = isFacingRight ? 1f : -1f;
 
         // Draw outline based on actual collider type
         if (debugColliderType == DebugColliderType.Circle)
