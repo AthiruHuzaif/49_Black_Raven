@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -28,7 +27,7 @@ public class SkillAttacks : MonoBehaviour
     [Tooltip("Origin of the skill hitbox. Defaults to this transform.")]
     public Transform hitboxOrigin;
 
-    [Tooltip("Radius of the circular skill hitbox.")]
+    [Tooltip("Radius of the skill hitbox.")]
     public float hitboxRadius = 2f;
 
     [Tooltip("Local-space offset of the hitbox from the origin. Flips X with facing direction.")]
@@ -114,11 +113,9 @@ public class SkillAttacks : MonoBehaviour
         Down
     }
 
-    
     /// Per-variant skill settings. Each variant can have its own damage, offset, radius,
     /// debug color, duration, and cooldown. Set duration/cooldown to 0 to fall back to
     /// the global values at the top of this component.
-    
     [Serializable]
     public class SkillVariantSettings
     {
@@ -157,6 +154,10 @@ public class SkillAttacks : MonoBehaviour
     private Collider2D hitboxCollider; // the actual Collider2D on hitboxOrigin
     private SkillVariant currentVariant = SkillVariant.Neutral; // variant selected when skill was pressed
     private readonly Dictionary<SkillVariant, Vector2> variantHitboxBaseOffsets = new(); // base world offset from player to each variant's assigned hitbox (facing right)
+
+    // Tracks directional input history so the last-pressed direction takes priority
+    private Vector2 prevMoveInput;
+    private SkillVariant lastPressedVariant = SkillVariant.Neutral;
 
     public bool CanSkill => skillTimer <= 0f;
     public SkillVariant CurrentVariant => currentVariant;
@@ -203,6 +204,9 @@ public class SkillAttacks : MonoBehaviour
 
         if (moveAction != null && moveAction.action != null)
             moveAction.action.Disable();
+
+        prevMoveInput = Vector2.zero;
+        lastPressedVariant = SkillVariant.Neutral;
     }
 
     private void Update()
@@ -226,6 +230,7 @@ public class SkillAttacks : MonoBehaviour
         }
 
         UpdateFacing();
+        TrackLastDirectionalInput();
 
         if (ReadSkillPressed() && CanSkill && skillActiveTimer <= 0f)
         {
@@ -247,27 +252,51 @@ public class SkillAttacks : MonoBehaviour
             facingRight = !spriteRenderer.flipX;
     }
 
-    
-    /// Reads the movement input at the moment the skill is pressed and returns the matching variant.
-    /// A or D (horizontal input) = Forward
-    /// W (positive vertical input) = Up
-    /// S (negative vertical input) = Down
-    /// nothing = Neutral
-    
-    private SkillVariant DetermineVariant()
+    /// <summary>
+    /// Monitors movement input every frame so whichever direction (Up, Down, or Forward)
+    /// was pressed most recently takes priority, falling back to any still-held direction if released.
+    /// </summary>
+    private void TrackLastDirectionalInput()
     {
         Vector2 move = Vector2.zero;
         if (moveAction != null && moveAction.action != null)
             move = moveAction.action.ReadValue<Vector2>();
 
-        // Small deadzone so analog drift or untouched axes don't accidentally pick a variant.
-        if (Mathf.Abs(move.x) > 0.1f)
-            return SkillVariant.Forward;
-        if (move.y > 0.1f)
-            return SkillVariant.Up;
-        if (move.y < -0.1f)
-            return SkillVariant.Down;
-        return SkillVariant.Neutral;
+        const float threshold = 0.1f;
+
+        bool upNow = move.y > threshold;
+        bool downNow = move.y < -threshold;
+        bool forwardNow = Mathf.Abs(move.x) > threshold;
+
+        bool upPrev = prevMoveInput.y > threshold;
+        bool downPrev = prevMoveInput.y < -threshold;
+        bool forwardPrev = Mathf.Abs(prevMoveInput.x) > threshold;
+
+        // Detect newly pressed directions this frame
+        if (upNow && !upPrev)
+            lastPressedVariant = SkillVariant.Up;
+        else if (downNow && !downPrev)
+            lastPressedVariant = SkillVariant.Down;
+        else if (forwardNow && !forwardPrev)
+            lastPressedVariant = SkillVariant.Forward;
+
+        // If the most recently pressed direction was released while another is still held, fall back to the held one
+        if (lastPressedVariant == SkillVariant.Up && !upNow)
+            lastPressedVariant = forwardNow ? SkillVariant.Forward : (downNow ? SkillVariant.Down : SkillVariant.Neutral);
+        else if (lastPressedVariant == SkillVariant.Down && !downNow)
+            lastPressedVariant = forwardNow ? SkillVariant.Forward : (upNow ? SkillVariant.Up : SkillVariant.Neutral);
+        else if (lastPressedVariant == SkillVariant.Forward && !forwardNow)
+            lastPressedVariant = upNow ? SkillVariant.Up : (downNow ? SkillVariant.Down : SkillVariant.Neutral);
+
+        prevMoveInput = move;
+    }
+
+    /// <summary>
+    /// Returns the most recently pressed active directional variant.
+    /// </summary>
+    private SkillVariant DetermineVariant()
+    {
+        return lastPressedVariant;
     }
 
     private Vector2 GetOrigin(float dir)
@@ -283,9 +312,9 @@ public class SkillAttacks : MonoBehaviour
         return transform.position;
     }
 
-    
+    /// <summary>
     /// Returns the settings block for the given variant.
-    
+    /// </summary>
     private SkillVariantSettings GetVariantSettings(SkillVariant variant)
     {
         return variant switch
@@ -308,11 +337,11 @@ public class SkillAttacks : MonoBehaviour
         return offset;
     }
 
-    
+    /// <summary>
     /// Returns the world-space center of this variant's hitbox.
     /// If a hitbox Transform is assigned, uses its stored base offset flipped by facing
     /// direction (so damage and debug always match exactly). Otherwise computes origin + offset.
-    
+    /// </summary>
     private Vector2 GetVariantHitCenter(SkillVariant variant, float dir)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
@@ -402,11 +431,11 @@ public class SkillAttacks : MonoBehaviour
         CheckSkillHits(hitCenter, variant);
     }
 
-    
+    /// <summary>
     /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this skill use.
     /// Uses the actual assigned hitbox collider bounds (OverlapBox). Called once when skill starts,
     /// then every frame while skillActiveTimer > 0.
-    
+    /// </summary>
     private void CheckSkillHits(Vector2 hitCenter, SkillVariant variant)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
@@ -548,7 +577,7 @@ public class SkillAttacks : MonoBehaviour
 
         SkillVariantSettings s = GetVariantSettings(currentVariant);
 
-        // Per-variant center and sizeee same values used for damage, so gizmo always matches
+        // Per-variant center and size — same values used for damage, so gizmo always matches
         Vector2 center = GetVariantHitCenter(currentVariant, dir);
         Vector2 size = GetVariantSize(currentVariant);
         Color debugColor = GetVariantDebugColor(currentVariant);
