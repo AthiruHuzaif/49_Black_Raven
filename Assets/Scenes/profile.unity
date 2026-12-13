@@ -1344,7 +1344,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 376730905}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 158194616}
+        m_TargetAssemblyTypeName: ProfileSelectScrollUI, Assembly-CSharp
+        m_MethodName: OpenProfileSelectMenu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &376730905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2671,8 +2683,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -0.00056881737}
-  m_SizeDelta: {x: 0, y: 2219.974}
+  m_AnchoredPosition: {x: 0, y: -0.000034252975}
+  m_SizeDelta: {x: 0, y: 490.79}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &1527640367
 GameObject:
@@ -2844,8 +2856,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 360644831}
   m_HandleRect: {fileID: 360644830}
   m_Direction: 2
-  m_Value: 1.0000002
-  m_Size: 0.2210788
+  m_Value: 1.0769231
+  m_Size: 0.9999984
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -3383,10 +3395,10 @@ RectTransform:
   - {fileID: 1656656263}
   m_Father: {fileID: 556158451}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -231.58081, y: -32.33029}
-  m_SizeDelta: {x: 486.1484, y: 490.7892}
+  m_SizeDelta: {x: -497.85156, y: 490.7892}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1903680952
 MonoBehaviour:
