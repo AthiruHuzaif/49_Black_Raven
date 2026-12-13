@@ -252,10 +252,8 @@ public class SkillAttacks : MonoBehaviour
             facingRight = !spriteRenderer.flipX;
     }
 
-    /// <summary>
     /// Monitors movement input every frame so whichever direction (Up, Down, or Forward)
     /// was pressed most recently takes priority, falling back to any still-held direction if released.
-    /// </summary>
     private void TrackLastDirectionalInput()
     {
         Vector2 move = Vector2.zero;
@@ -291,9 +289,7 @@ public class SkillAttacks : MonoBehaviour
         prevMoveInput = move;
     }
 
-    /// <summary>
     /// Returns the most recently pressed active directional variant.
-    /// </summary>
     private SkillVariant DetermineVariant()
     {
         return lastPressedVariant;
@@ -312,9 +308,7 @@ public class SkillAttacks : MonoBehaviour
         return transform.position;
     }
 
-    /// <summary>
     /// Returns the settings block for the given variant.
-    /// </summary>
     private SkillVariantSettings GetVariantSettings(SkillVariant variant)
     {
         return variant switch
@@ -337,11 +331,9 @@ public class SkillAttacks : MonoBehaviour
         return offset;
     }
 
-    /// <summary>
     /// Returns the world-space center of this variant's hitbox.
     /// If a hitbox Transform is assigned, uses its stored base offset flipped by facing
     /// direction (so damage and debug always match exactly). Otherwise computes origin + offset.
-    /// </summary>
     private Vector2 GetVariantHitCenter(SkillVariant variant, float dir)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
@@ -431,11 +423,9 @@ public class SkillAttacks : MonoBehaviour
         CheckSkillHits(hitCenter, variant);
     }
 
-    /// <summary>
     /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this skill use.
     /// Uses the actual assigned hitbox collider bounds (OverlapBox). Called once when skill starts,
     /// then every frame while skillActiveTimer > 0.
-    /// </summary>
     private void CheckSkillHits(Vector2 hitCenter, SkillVariant variant)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
