@@ -114,11 +114,11 @@ public class SkillAttacks : MonoBehaviour
         Down
     }
 
-    /// <summary>
+    
     /// Per-variant skill settings. Each variant can have its own damage, offset, radius,
     /// debug color, duration, and cooldown. Set duration/cooldown to 0 to fall back to
     /// the global values at the top of this component.
-    /// </summary>
+    
     [Serializable]
     public class SkillVariantSettings
     {
@@ -247,13 +247,13 @@ public class SkillAttacks : MonoBehaviour
             facingRight = !spriteRenderer.flipX;
     }
 
-    /// <summary>
+    
     /// Reads the movement input at the moment the skill is pressed and returns the matching variant.
     /// A or D (horizontal input) = Forward
     /// W (positive vertical input) = Up
     /// S (negative vertical input) = Down
     /// nothing = Neutral
-    /// </summary>
+    
     private SkillVariant DetermineVariant()
     {
         Vector2 move = Vector2.zero;
@@ -283,9 +283,9 @@ public class SkillAttacks : MonoBehaviour
         return transform.position;
     }
 
-    /// <summary>
+    
     /// Returns the settings block for the given variant.
-    /// </summary>
+    
     private SkillVariantSettings GetVariantSettings(SkillVariant variant)
     {
         return variant switch
@@ -308,11 +308,11 @@ public class SkillAttacks : MonoBehaviour
         return offset;
     }
 
-    /// <summary>
+    
     /// Returns the world-space center of this variant's hitbox.
     /// If a hitbox Transform is assigned, uses its stored base offset flipped by facing
     /// direction (so damage and debug always match exactly). Otherwise computes origin + offset.
-    /// </summary>
+    
     private Vector2 GetVariantHitCenter(SkillVariant variant, float dir)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
@@ -333,27 +333,22 @@ public class SkillAttacks : MonoBehaviour
         return origin + offset;
     }
 
-    private float GetVariantRadius(SkillVariant variant)
+    private Vector2 GetVariantSize(SkillVariant variant)
     {
         SkillVariantSettings s = GetVariantSettings(variant);
 
-        // If a hitbox transform is assigned, use its collider bounds radius
+        // If a hitbox transform is assigned, use its collider bounds size
         if (s.hitbox != null)
         {
             Collider2D col = s.hitbox.GetComponent<Collider2D>();
             if (col != null)
-                return Mathf.Max(col.bounds.size.x, col.bounds.size.y) * 0.5f;
-            return 0.5f;
+                return col.bounds.size;
+            return Vector2.one;
         }
 
-        if (s.radius > 0f)
-            return s.radius;
-
-        // Fall back to the collider bounds (original behavior), then the global hitboxRadius field
-        if (hitboxCollider != null)
-            return Mathf.Max(hitboxCollider.bounds.size.x, hitboxCollider.bounds.size.y) * 0.5f;
-
-        return hitboxRadius;
+        // No hitbox assigned: use the variant's radius as a square size, or fall back to global hitboxRadius
+        float size = s.radius > 0f ? s.radius * 2f : hitboxRadius * 2f;
+        return new Vector2(size, size);
     }
 
     private int GetVariantDamage(SkillVariant variant)
@@ -396,29 +391,49 @@ public class SkillAttacks : MonoBehaviour
         Color debugColor = GetVariantDebugColor(variant);
         SkillVariantSettings s = GetVariantSettings(variant);
         Transform hitbox = s.hitbox;
-        float hitRadius = GetVariantRadius(variant);
+        Vector2 hitSize = GetVariantSize(variant);
 
         if (showHitboxDebug)
         {
-            StartCoroutine(ShowDebugHitboxTemporary(hitCenter, skillActiveTimer, debugColor, hitbox, hitRadius));
+            StartCoroutine(ShowDebugHitboxTemporary(hitCenter, skillActiveTimer, debugColor, hitbox, hitSize));
         }
 
         // Check for enemies immediately on skill use
         CheckSkillHits(hitCenter, variant);
     }
 
-    /// <summary>
+    
     /// Checks for enemies at the given hitbox center and applies damage to any not yet damaged in this skill use.
-    /// Called once when skill starts, then every frame while skillActiveTimer > 0.
-    /// </summary>
+    /// Uses the actual assigned hitbox collider bounds (OverlapBox). Called once when skill starts,
+    /// then every frame while skillActiveTimer > 0.
+    
     private void CheckSkillHits(Vector2 hitCenter, SkillVariant variant)
     {
-        // Use the variant's radius if set, otherwise fall back to the collider bounds or global radius
-        float hitRadius = GetVariantRadius(variant);
+        SkillVariantSettings s = GetVariantSettings(variant);
 
-        // Use the modern OverlapCircle API (OverlapCircleNonAlloc is obsolete)
+        // Use the modern OverlapBox API (OverlapCircleNonAlloc is obsolete)
         var filter = new ContactFilter2D { layerMask = hitLayers, useTriggers = false };
-        int count = Physics2D.OverlapCircle(hitCenter, hitRadius, filter, overlapResults);
+        int count;
+
+        if (s.hitbox != null)
+        {
+            Collider2D col = s.hitbox.GetComponent<Collider2D>();
+            if (col != null)
+            {
+                // Damage uses the actual box collider bounds at the flipped center
+                count = Physics2D.OverlapBox(hitCenter, col.bounds.size, 0f, filter, overlapResults);
+            }
+            else
+            {
+                count = 0;
+            }
+        }
+        else
+        {
+            // No hitbox assigned: use variant size as a box
+            Vector2 size = GetVariantSize(variant);
+            count = Physics2D.OverlapBox(hitCenter, size, 0f, filter, overlapResults);
+        }
 
         for (int i = 0; i < count; i++)
         {
@@ -444,7 +459,7 @@ public class SkillAttacks : MonoBehaviour
         target.SendMessage(damageMessage, damageAmount, SendMessageOptions.DontRequireReceiver);
     }
 
-    private System.Collections.IEnumerator ShowDebugHitboxTemporary(Vector2 center, float duration, Color debugColor, Transform hitbox, float radius)
+    private System.Collections.IEnumerator ShowDebugHitboxTemporary(Vector2 center, float duration, Color debugColor, Transform hitbox, Vector2 size)
     {
         GameObject go = new GameObject("DebugSkillHitbox");
         go.transform.position = center;
@@ -458,33 +473,16 @@ public class SkillAttacks : MonoBehaviour
         lr.endColor = debugColor;
         lr.material = new Material(Shader.Find("Sprites/Default"));
 
-        bool isFacingRight = spriteRenderer != null ? !spriteRenderer.flipX : facingRight;
-        float dir = isFacingRight ? 1f : -1f;
-
         if (hitbox != null)
         {
             Collider2D col = hitbox.GetComponent<Collider2D>();
-
-            if (col is CircleCollider2D circle)
+            if (col != null)
             {
-                // center is already col.bounds.center, so draw a circle at local origin
-                // with the same radius used for damage (bounds-based, respects scale)
-                float debugRadius = radius;
+                // Draw the actual box collider bounds at local origin (center is already the damage center)
+                Vector3 boundsSize = col.bounds.size;
 
-                lr.positionCount = 33;
-                for (int i = 0; i < 33; i++)
-                {
-                    float angle = i * Mathf.PI * 2f / 32f;
-                    lr.SetPosition(i, new Vector3(Mathf.Cos(angle) * debugRadius, Mathf.Sin(angle) * debugRadius, 0f));
-                }
-            }
-            else if (col is BoxCollider2D box)
-            {
-                // center is already col.bounds.center, draw a rect at local origin
-                Vector3 size = col.bounds.size;
-
-                float halfW = size.x * 0.5f;
-                float halfH = size.y * 0.5f;
+                float halfW = boundsSize.x * 0.5f;
+                float halfH = boundsSize.y * 0.5f;
 
                 Vector3[] corners = new Vector3[5]
                 {
@@ -501,25 +499,26 @@ public class SkillAttacks : MonoBehaviour
                     lr.SetPosition(i, corners[i]);
                 }
             }
-            else
-            {
-                // Fallback: simple circle at center with the given radius
-                lr.positionCount = 33;
-                for (int i = 0; i < 33; i++)
-                {
-                    float angle = i * Mathf.PI * 2f / 32f;
-                    lr.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f));
-                }
-            }
         }
         else
         {
-            // No assigned hitbox: draw a circle at center with the given radius
-            lr.positionCount = 33;
-            for (int i = 0; i < 33; i++)
+            // No assigned hitbox: draw a box using the variant size
+            float halfW = size.x * 0.5f;
+            float halfH = size.y * 0.5f;
+
+            Vector3[] corners = new Vector3[5]
             {
-                float angle = i * Mathf.PI * 2f / 32f;
-                lr.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f));
+                new Vector3(-halfW, -halfH, 0f),
+                new Vector3(halfW, -halfH, 0f),
+                new Vector3(halfW, halfH, 0f),
+                new Vector3(-halfW, halfH, 0f),
+                new Vector3(-halfW, -halfH, 0f)
+            };
+
+            lr.positionCount = 5;
+            for (int i = 0; i < 5; i++)
+            {
+                lr.SetPosition(i, corners[i]);
             }
         }
 
@@ -549,40 +548,25 @@ public class SkillAttacks : MonoBehaviour
 
         SkillVariantSettings s = GetVariantSettings(currentVariant);
 
-        // If a hitbox transform is assigned, draw its collider shape at its bounds center
-        // (matches the damage check exactly)
-        if (s.hitbox != null)
-        {
-            Gizmos.color = s.debugColor;
-            Collider2D col = s.hitbox.GetComponent<Collider2D>();
-
-            if (col is CircleCollider2D circle)
-            {
-                Gizmos.DrawWireSphere(col.bounds.center, circle.radius * Mathf.Max(Mathf.Abs(s.hitbox.lossyScale.x), Mathf.Abs(s.hitbox.lossyScale.y)));
-            }
-            else if (col is BoxCollider2D box)
-            {
-                Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
-            }
-            else
-            {
-                Gizmos.DrawWireSphere(col.bounds.center, 0.5f);
-            }
-
-            return;
-        }
-
-        // Otherwise draw using origin + offset
-        Vector2 origin = GetOrigin(dir);
-        Vector2 offset2 = GetVariantOffset(currentVariant, dir);
-
-        // Per-variant radius and debug color
-        float radius = GetVariantRadius(currentVariant);
+        // Per-variant center and sizeee same values used for damage, so gizmo always matches
+        Vector2 center = GetVariantHitCenter(currentVariant, dir);
+        Vector2 size = GetVariantSize(currentVariant);
         Color debugColor = GetVariantDebugColor(currentVariant);
 
         Gizmos.color = debugColor;
 
-        // Draw the single forward hitbox (matches the direction the player faces)
-        Gizmos.DrawWireSphere(origin + offset2, radius);
+        // If a hitbox transform is assigned, draw its actual collider bounds
+        if (s.hitbox != null)
+        {
+            Collider2D col = s.hitbox.GetComponent<Collider2D>();
+            if (col != null)
+            {
+                Gizmos.DrawWireCube(center, col.bounds.size);
+            }
+            return;
+        }
+
+        // No hitbox assigned: draw a box using the variant size
+        Gizmos.DrawWireCube(center, size);
     }
 }

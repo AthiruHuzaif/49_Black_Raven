@@ -529,8 +529,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80d2a869bfd1f8c41913c6fe698486e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  currentHp: 10
-  maxHp: 10
+  currentHp: 100
+  maxHp: 100
   deathEffect: {fileID: 0}
   destroyDelay: 0
   enemyHitbox: {fileID: 1040497379}
@@ -679,7 +679,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 16.08059, y: 12.314466}
+  m_Offset: {x: 16.08059, y: 13.99233}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -689,7 +689,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 23.877737, y: 20.526184}
+  m_Size: {x: 23.877739, y: 17.170458}
   m_EdgeRadius: 0
 --- !u!1 &939305629
 GameObject:
@@ -1044,7 +1044,7 @@ MonoBehaviour:
   iceMovement: 0
   groundFriction: 150
   airFriction: 100
-  jumpHeight: 6
+  jumpHeight: 10
   maxJumpCount: 3
   jumpInterval: 0
   coyoteTime: 0.08
@@ -1307,7 +1307,7 @@ MonoBehaviour:
   neutralSettings:
     variant: 0
     damage: 2
-    offset: {x: 1.5, y: 0}
+    offset: {x: 0, y: 0}
     hitbox: {fileID: 1392846228}
     radius: 0
     debugColor: {r: 0.2, g: 0.6, b: 1, a: 0.8}
@@ -1315,8 +1315,8 @@ MonoBehaviour:
     cooldown: 0
   forwardSettings:
     variant: 1
-    damage: 4
-    offset: {x: 2.5, y: 0}
+    damage: 5
+    offset: {x: 0, y: 0}
     hitbox: {fileID: 678626151}
     radius: 0
     debugColor: {r: 0.98535466, g: 1, b: 0.19999999, a: 0.8}
@@ -1324,8 +1324,8 @@ MonoBehaviour:
     cooldown: 0
   upSettings:
     variant: 2
-    damage: 4
-    offset: {x: 0, y: 2}
+    damage: 3
+    offset: {x: 0, y: 0}
     hitbox: {fileID: 854654664}
     radius: 0
     debugColor: {r: 0.4, g: 1, b: 0.4, a: 0.8}
@@ -1333,8 +1333,8 @@ MonoBehaviour:
     cooldown: 0
   downSettings:
     variant: 3
-    damage: 4
-    offset: {x: 0, y: -2}
+    damage: 10
+    offset: {x: 0, y: 0}
     hitbox: {fileID: 1194088490}
     radius: 0
     debugColor: {r: 1, g: 0.2, b: 1, a: 0.8}
@@ -1344,7 +1344,7 @@ MonoBehaviour:
   showHitboxInPlay: 1
   showHitboxDebug: 1
   hitboxDebugColor: {r: 0.2, g: 0.6, b: 1, a: 0.8}
-  debugLineWidth: 0.5
+  debugLineWidth: 1
 --- !u!1 &1580103216
 GameObject:
   m_ObjectHideFlags: 0
