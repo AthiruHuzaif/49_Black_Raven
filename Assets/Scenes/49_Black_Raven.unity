@@ -1334,20 +1334,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 50
-  acceleration: 75
+  acceleration: 60
   airControl: 1
   iceMovement: 0
   groundFriction: 150
   airFriction: 100
   jumpHeight: 10
-  maxJumpCount: 3
+  maxJumpCount: 10
   jumpInterval: 0
   coyoteTime: 0.08
   jumpBufferTime: 0.08
   variableJumpHeight: 1
   jumpCutMultiplier: 0.5
-  fastFallMultiplier: 4
-  dashSpeed: 60
+  fastFallMultiplier: 10
+  dashSpeed: 75
   dashDuration: 0.25
   dashCooldown: 0.5
   airDash: 1

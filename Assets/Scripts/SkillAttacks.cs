@@ -270,7 +270,7 @@ public class SkillAttacks : MonoBehaviour
         bool downPrev = prevMoveInput.y < -threshold;
         bool forwardPrev = Mathf.Abs(prevMoveInput.x) > threshold;
 
-        // Detect newly pressed directions this frame
+        // Detect newly pressed directions this frame to change priority. x.x
         if (upNow && !upPrev)
             lastPressedVariant = SkillVariant.Up;
         else if (downNow && !downPrev)
@@ -278,7 +278,7 @@ public class SkillAttacks : MonoBehaviour
         else if (forwardNow && !forwardPrev)
             lastPressedVariant = SkillVariant.Forward;
 
-        // If the most recently pressed direction was released while another is still held, fall back to the held one
+        // If the most recently pressed direction was released while another is still held, fall back to the held oneee. proud of this one cuase it was lwk confusing
         if (lastPressedVariant == SkillVariant.Up && !upNow)
             lastPressedVariant = forwardNow ? SkillVariant.Forward : (downNow ? SkillVariant.Down : SkillVariant.Neutral);
         else if (lastPressedVariant == SkillVariant.Down && !downNow)
