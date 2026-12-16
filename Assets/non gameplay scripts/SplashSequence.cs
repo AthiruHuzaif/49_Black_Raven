@@ -13,7 +13,7 @@ public class SplashSequence : MonoBehaviour
     [SerializeField] private float fadeOutDuration = 1.0f;
 
     [Header("Next Scene")]
-    [SerializeField] private string nextSceneName = "titlescreen";
+    [SerializeField] private string nextSceneName = "login";
 
     private void Start()
     {
