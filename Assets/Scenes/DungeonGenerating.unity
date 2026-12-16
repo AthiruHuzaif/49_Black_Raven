@@ -255,7 +255,7 @@ MonoBehaviour:
   endingRooms:
   - {fileID: 2686667092146741468, guid: ba77eb3565c789c4187fcd1ec36c780f, type: 3}
   loadedRooms: []
-  delayTIme: 0
+  delayTIme: 100
   firstStageDone: 0
   seed: 0
 --- !u!4 &2113718499
