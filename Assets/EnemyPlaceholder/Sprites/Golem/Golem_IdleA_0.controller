@@ -159,7 +159,7 @@ AnimatorStateMachine:
     m_Position: {x: 270, y: 120, z: 0}
   - serializedVersion: 1
     m_StateMachine: {fileID: -6088938809032341820}
-    m_Position: {x: 250, y: 20, z: 0}
+    m_Position: {x: 240, y: 20, z: 0}
   m_AnyStateTransitions: []
   m_EntryTransitions: []
   m_StateMachineTransitions:
@@ -214,7 +214,7 @@ AnimatorController:
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
-  - m_Name: canMove
+  - m_Name: CanMove
     m_Type: 4
     m_DefaultFloat: 0
     m_DefaultInt: 0
@@ -376,7 +376,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f82d55df465944540acd768fc645fd2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::setBoolBehaviour
-  boolName: canMove
+  boolName: CanMove
   updateOnState: 0
   updateOnStateMachine: 1
   valueOnEnter: 1
