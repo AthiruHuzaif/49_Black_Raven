@@ -1031,6 +1031,84 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2117867049
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2117867050}
+  - component: {fileID: 2117867051}
+  m_Layer: 0
+  m_Name: skillhitboxjump1 up
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2117867050
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2117867049}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.62, y: -0.02, z: 0}
+  m_LocalScale: {x: 0.1980198, y: 0.2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 606942986}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &2117867051
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2117867049}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 5.987561, y: -2.6730156}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 15.220461, y: 23.132584}
+  m_EdgeRadius: 0
 --- !u!1001 &7166331110293710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1079,6 +1157,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3199880255602441624, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: midAirUpSettings.hitbox
+      value: 
+      objectReference: {fileID: 2117867050}
     - target: {fileID: 5817323934060695567, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: m_Name
       value: Main Character
@@ -1094,6 +1176,10 @@ PrefabInstance:
     - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: airControl
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: jumpHeight
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: airFriction
@@ -1117,7 +1203,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2481452665236208382, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2117867050}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
 --- !u!1001 &2496716770130354807
