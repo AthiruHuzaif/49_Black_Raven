@@ -32,6 +32,16 @@ public class PlayerMovement2D : MonoBehaviour
         "0 = stops instantly when you let go. Higher = smoother slowdown. Only used when Ice Movement is OFF.")]
     public float airFriction = 0f;
 
+    [Header("Run Break")]
+    [Tooltip("When ON, releasing movement keys while moving fast applies a stronger, snappier deceleration (anime fighter feel).")]
+    public bool useRunBreak = true;
+
+    [Tooltip("How fast the player stops when Run Break kicks in. Higher = snappier halt. Only used when Ice Movement is OFF.")]
+    public float runBreakDeceleration = 120f;
+
+    [Tooltip("Minimum horizontal speed required for Run Break to activate. Below this, normal groundFriction is used instead.")]
+    public float runBreakSpeedThreshold = 2f;
+
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
     public float jumpHeight = 2f;
@@ -152,6 +162,9 @@ public class PlayerMovement2D : MonoBehaviour
     /// <summary>True when Ice Movement is ON and the player is coasting with no horizontal input.</summary>
     public bool IsSliding { get; private set; }
 
+    /// <summary>True while Run Break is actively decelerating the player.</summary>
+    public bool IsBraking { get; private set; }
+
     /// <summary>True while a dash is active and can be cancelled into an attack.</summary>
     public bool CanCancelDash { get { return isDashing; } }
 
@@ -197,6 +210,7 @@ public class PlayerMovement2D : MonoBehaviour
         bodyCollider = GetComponent<Collider2D>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         rb.freezeRotation = true;
+
         groundFilter = new ContactFilter2D { useTriggers = false };
 
         // Auto-assign m1attack if not set in Inspector
@@ -366,13 +380,26 @@ public class PlayerMovement2D : MonoBehaviour
                 IsSliding = false;
 
                 float targetSpeed = hasInput ? moveInput.x * moveSpeed : 0f;
-                // When letting go, use ground/air friction instead of the normal acceleration rate.
-                float decelRate = hasInput ? acceleration : (grounded ? groundFriction : airFriction);
+
+                // Run Break: stronger, snappier deceleration when releasing keys while moving fast.
+                float decelRate;
+                if (!hasInput && useRunBreak && !iceMovement && Mathf.Abs(Velocity.x) > runBreakSpeedThreshold)
+                {
+                    decelRate = grounded ? runBreakDeceleration : airFriction;
+                }
+                else
+                {
+                    // When letting go, use ground/air friction instead of the normal acceleration rate.
+                    decelRate = hasInput ? acceleration : (grounded ? groundFriction : airFriction);
+                }
 
                 float newSpeed = decelRate <= 0f
                     ? targetSpeed
                     : Mathf.MoveTowards(Velocity.x, targetSpeed, decelRate * Time.fixedDeltaTime);
                 Velocity = new Vector2(newSpeed, Velocity.y);
+
+                // Track braking state for animation (readable by PlayerAnimation)
+                IsBraking = !hasInput && useRunBreak && !iceMovement && Mathf.Abs(Velocity.x) > runBreakSpeedThreshold;
             }
         }
 

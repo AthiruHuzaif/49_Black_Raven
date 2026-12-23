@@ -20,19 +20,27 @@ public class PlayerAnimation : MonoBehaviour
     [Min(0f)]
     public float moveThreshold = 0.05f;
 
+    [Tooltip("Name of the bool parameter for run break animation.")]
+    public string isBrakingParameter = "isBraking";
+
     private Animator animator;
     private Rigidbody2D rb;
+    private PlayerMovement2D movement;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
+        movement = GetComponent<PlayerMovement2D>();
 
         if (animator == null)
             Debug.LogWarning("[PlayerAnimation] No Animator component found on this GameObject. " +
                              "Add an Animator with an Animator Controller.");
         if (rb == null)
             Debug.LogWarning("[PlayerAnimation] No Rigidbody2D component found on this GameObject.");
+        if (movement == null)
+            Debug.LogWarning("[PlayerAnimation] No PlayerMovement2D component found on this GameObject. " +
+                             "Run Break animation will not work.");
     }
 
     // Update is called once per frame
@@ -58,5 +66,13 @@ public class PlayerAnimation : MonoBehaviour
         // Only write when the value changes to avoid unnecessary Animator overhead.
         if (animator.GetBool(isMovingParameter) != isMoving)
             animator.SetBool(isMovingParameter, isMoving);
+
+        // Run Break animation parameter
+        if (movement != null && animator != null)
+        {
+            bool isBraking = movement.IsBraking;
+            if (animator.GetBool(isBrakingParameter) != isBraking)
+                animator.SetBool(isBrakingParameter, isBraking);
+        }
     }
 }

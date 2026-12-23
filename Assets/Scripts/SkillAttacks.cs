@@ -89,6 +89,17 @@ public class SkillAttacks : MonoBehaviour
         cooldown = 0f
     };
 
+    public SkillVariantSettings midAirUpSettings = new SkillVariantSettings
+    {
+        variant = SkillVariant.MidAirUp,
+        damage = 3,
+        offset = new Vector2(0f, 2.5f),
+        radius = 0f,
+        debugColor = new Color(0.4f, 0.8f, 1f, 0.8f),
+        duration = 0f,
+        cooldown = 0f
+    };
+
     [Header("Debug")]
     [Tooltip("Draw the skill hitbox in the Scene view while editing.")]
     public bool showHitboxGizmo = true;
@@ -110,7 +121,8 @@ public class SkillAttacks : MonoBehaviour
         Neutral,
         Forward,
         Up,
-        Down
+        Down,
+        MidAirUp
     }
 
     /// Per-variant skill settings. Each variant can have its own damage, offset, radius,
@@ -154,6 +166,7 @@ public class SkillAttacks : MonoBehaviour
     private Collider2D hitboxCollider; // the actual Collider2D on hitboxOrigin
     private SkillVariant currentVariant = SkillVariant.Neutral; // variant selected when skill was pressed
     private readonly Dictionary<SkillVariant, Vector2> variantHitboxBaseOffsets = new(); // base world offset from player to each variant's assigned hitbox (facing right)
+    private PlayerMovement2D movement; // reference to check if player is grounded
 
     // Tracks directional input history so the last-pressed direction takes priority
     private Vector2 prevMoveInput;
@@ -177,7 +190,7 @@ public class SkillAttacks : MonoBehaviour
 
         // Store the base world offset from player to each variant's assigned hitbox.
         // Captured while facing right so we can flip X by facing direction at runtime.
-        foreach (var s in new[] { neutralSettings, forwardSettings, upSettings, downSettings })
+        foreach (var s in new[] { neutralSettings, forwardSettings, upSettings, downSettings, midAirUpSettings })
         {
             if (s.hitbox != null)
             {
@@ -185,6 +198,13 @@ public class SkillAttacks : MonoBehaviour
                 Vector2 baseCenter = col != null ? col.bounds.center : s.hitbox.position;
                 variantHitboxBaseOffsets[s.variant] = baseCenter - (Vector2)transform.position;
             }
+        }
+
+        // Cache PlayerMovement2D to check if player is grounded (for MidAirUp variant)
+        movement = GetComponent<PlayerMovement2D>();
+        if (movement == null)
+        {
+            Debug.LogWarning("[SkillAttacks] No PlayerMovement2D found on this GameObject. MidAirUp variant will not work — add PlayerMovement2D to the same object.");
         }
     }
 
@@ -290,9 +310,18 @@ public class SkillAttacks : MonoBehaviour
     }
 
     /// Returns the most recently pressed active directional variant.
+    /// If the player is midair and pressed Up, returns MidAirUp instead.
     private SkillVariant DetermineVariant()
     {
-        return lastPressedVariant;
+        SkillVariant variant = lastPressedVariant;
+
+        // Midair Up: if not grounded and the pressed variant is Up, use MidAirUp
+        if (variant == SkillVariant.Up && movement != null && !movement.IsGrounded)
+        {
+            return SkillVariant.MidAirUp;
+        }
+
+        return variant;
     }
 
     private Vector2 GetOrigin(float dir)
@@ -316,6 +345,7 @@ public class SkillAttacks : MonoBehaviour
             SkillVariant.Forward => forwardSettings,
             SkillVariant.Up => upSettings,
             SkillVariant.Down => downSettings,
+            SkillVariant.MidAirUp => midAirUpSettings,
             _ => neutralSettings
         };
     }
