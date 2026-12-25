@@ -1025,7 +1025,7 @@ Transform:
   m_GameObject: {fileID: 2028311896}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 112, y: 61.6, z: 0}
+  m_LocalPosition: {x: 112, y: 61.5, z: 0}
   m_LocalScale: {x: 539.5713, y: -412.38385, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1161,6 +1161,10 @@ PrefabInstance:
       propertyPath: midAirUpSettings.hitbox
       value: 
       objectReference: {fileID: 2117867050}
+    - target: {fileID: 4711364377308414228, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: moveThreshold
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 5817323934060695567, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: m_Name
       value: Main Character
