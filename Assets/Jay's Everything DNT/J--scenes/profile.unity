@@ -484,7 +484,7 @@ MonoBehaviour:
   sideMenuVariantId: canvside
   loadMenuVariantId: canvload
   scrollContentContainer: {fileID: 1262367816}
-  slotItemPrefab: {fileID: 4421603231211113780, guid: bb89c58b355a32b439700ee6bea9bf7e, type: 3}
+  slotItemPrefab: {fileID: 6796493030554932297, guid: d1e8f3de0cc4cb34cac8acd5fe2d46d7, type: 3}
   emptyStateText: {fileID: 471148846}
   lastLoadedCount: 0
 --- !u!1 &220786991
@@ -2438,7 +2438,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 3
 --- !u!222 &1109276604
 CanvasRenderer:
   m_ObjectHideFlags: 0
