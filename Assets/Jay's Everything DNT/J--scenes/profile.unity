@@ -2038,7 +2038,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1609628190}
   m_HandleRect: {fileID: 1609628189}
   m_Direction: 2
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2438,7 +2438,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 3
+  m_PixelsPerUnitMultiplier: 500
 --- !u!222 &1109276604
 CanvasRenderer:
   m_ObjectHideFlags: 0
