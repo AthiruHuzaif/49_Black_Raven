@@ -29,8 +29,8 @@ public class GlobalButtonAudioHunter : MonoBehaviour
     [Header("Live Diagnostics (Read-Only)")]
     [SerializeField] private int hookedButtonCount = 0;
 
-    // Tracks buttons already wired so we never double-play on the same button
-    private readonly HashSet<int> hookedButtonInstanceIds = new HashSet<int>();
+    // Store Button references directly (cleaner & avoids deprecated GetInstanceID())
+    private readonly HashSet<Button> hookedButtons = new HashSet<Button>();
 
     private void Awake()
     {
@@ -69,8 +69,8 @@ public class GlobalButtonAudioHunter : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Clear stale IDs from unloaded scenes and scan the new scene
-        hookedButtonInstanceIds.Clear();
+        // Clear destroyed references from unloaded scenes and scan the new scene
+        hookedButtons.Clear();
         HuntAndHookAllButtonsInScene();
     }
 
@@ -81,23 +81,20 @@ public class GlobalButtonAudioHunter : MonoBehaviour
     /// </summary>
     public void HuntAndHookAllButtonsInScene()
     {
-        Button[] allButtons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Button[] allButtons = FindObjectsByType<Button>(FindObjectsInactive.Include);
         int newlyHooked = 0;
 
         foreach (Button btn in allButtons)
         {
-            if (btn == null) continue;
-            int id = btn.GetInstanceID();
-
-            if (hookedButtonInstanceIds.Contains(id))
+            if (btn == null || hookedButtons.Contains(btn))
                 continue;
 
             btn.onClick.AddListener(PlayClickSound);
-            hookedButtonInstanceIds.Add(id);
+            hookedButtons.Add(btn);
             newlyHooked++;
         }
 
-        hookedButtonCount = hookedButtonInstanceIds.Count;
+        hookedButtonCount = hookedButtons.Count;
         Debug.Log($"[GlobalButtonAudioHunter] Hooked {newlyHooked} new button(s) (Total tracked: {hookedButtonCount}).");
     }
 
