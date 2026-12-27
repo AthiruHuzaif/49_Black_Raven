@@ -208,7 +208,7 @@ MonoBehaviour:
   - id: set_fullscreen
     category: display
     controlType: 0
-    defaultValue: 1
+    defaultValue: 0
     optionLabels: []
   - id: set_resolution
     category: display
