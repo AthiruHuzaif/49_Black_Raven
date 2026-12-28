@@ -1161,6 +1161,10 @@ PrefabInstance:
       propertyPath: midAirUpSettings.hitbox
       value: 
       objectReference: {fileID: 2117867050}
+    - target: {fileID: 4711364377308414228, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: moveThreshold
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5817323934060695567, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: m_Name
       value: Main Character
@@ -1217,6 +1221,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3888213357772634289, guid: a32dbeac9a638c745981d6243f94f77d, type: 3}
+      propertyPath: orthographic size
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 5662170531595658086, guid: a32dbeac9a638c745981d6243f94f77d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1270,8 +1278,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 606942986}
     - target: {fileID: 7126144151655872580, guid: a32dbeac9a638c745981d6243f94f77d, type: 3}
+      propertyPath: followY
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7126144151655872580, guid: a32dbeac9a638c745981d6243f94f77d, type: 3}
+      propertyPath: offset.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7126144151655872580, guid: a32dbeac9a638c745981d6243f94f77d, type: 3}
       propertyPath: smoothSpeed
-      value: 0
+      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -42,6 +42,16 @@ public class PlayerMovement2D : MonoBehaviour
     [Tooltip("Minimum horizontal speed required for Run Break to activate. Below this, normal groundFriction is used instead.")]
     public float runBreakSpeedThreshold = 2f;
 
+    [Tooltip("Run Break ends once horizontal speed drops below this value (the player has basically stopped).")]
+    public float runBreakStopSpeed = 0.1f;
+
+    [Header("Turnaround")]
+    [Tooltip("When ON, pressing the opposite direction while moving reverses quickly (also ignores Ice Movement).")]
+    public bool snappyTurnaround = true;
+
+    [Tooltip("Deceleration used when pressing the opposite direction. 0 = instant reversal. Higher = faster, lower = smoother.")]
+    public float turnaroundDeceleration = 0f;
+
     [Header("Jump")]
     [Tooltip("Jump apex height in meters. It is converted with the Rigidbody2D gravity.")]
     public float jumpHeight = 2f;
