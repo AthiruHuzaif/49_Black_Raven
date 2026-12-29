@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// F3: Standard Display Control for the Graphics tab inside canvset.
-/// Handles Fullscreen toggle (0/1) and Resolution rotation via table stepping
-/// backed by SettingsVaultBridge.
+/// F3: Display Control for the Graphics tab inside canvset.
+/// Uses isolated Apply/Toggle behavior and includes an #if UNITY_EDITOR visual preview
+/// via Camera.rect so resolution & fullscreen changes are visible in the undocked Game tab.
 /// </summary>
 public class DisplayControl : MonoBehaviour
 {
@@ -17,74 +17,59 @@ public class DisplayControl : MonoBehaviour
         public string label;
         public int width;
         public int height;
+        [Range(0.5f, 1f)] public float editorPreviewScale; // Visual scale inside Editor Game window
     }
-
-    // =========================================================================
-    // 1. SETTINGS KEYS (Matches SettingsVaultBridge Schema)
-    // =========================================================================
 
     [Header("1. SettingsVaultBridge Keys")]
     [SerializeField] private string fullscreenSettingId = "set_fullscreen";
     [SerializeField] private string resolutionSettingId = "set_resolution";
 
-    // =========================================================================
-    // 2. RESOLUTION PRESET TABLE
-    //    Order must match the optionLabels list in SettingsVaultBridge!
-    // =========================================================================
-
-    [Header("2. Resolution Presets")]
+    [Header("2. Resolution Presets (Matches SettingsVaultBridge optionLabels)")]
     [SerializeField]
     private List<ResolutionPreset> resolutionPresets = new List<ResolutionPreset>
     {
-        new ResolutionPreset { label = "1280x720",  width = 1280, height = 720  },
-        new ResolutionPreset { label = "1600x900",  width = 1600, height = 900  },
-        new ResolutionPreset { label = "1920x1080", width = 1920, height = 1080 },
-        new ResolutionPreset { label = "2560x1440", width = 2560, height = 1440 }
+        new ResolutionPreset { label = "1280x720",  width = 1280, height = 720,  editorPreviewScale = 0.67f },
+        new ResolutionPreset { label = "1600x900",  width = 1600, height = 900,  editorPreviewScale = 0.83f },
+        new ResolutionPreset { label = "1920x1080", width = 1920, height = 1080, editorPreviewScale = 1.00f },
+        new ResolutionPreset { label = "2560x1440", width = 2560, height = 1440, editorPreviewScale = 1.00f }
     };
 
-    // =========================================================================
-    // 3. UI REFERENCES
-    // =========================================================================
-
-    [Header("3. Fullscreen Toggle UI (Single ON/OFF Button)")]
+    [Header("3. Fullscreen Toggle UI (Single ON/OFF Button = Auto-Apply)")]
     [SerializeField] private Button fullscreenToggleButton;
     [SerializeField] private TMP_Text fullscreenStateText;
 
-    [Header("4. Resolution Rotation UI (< [Label] >)")]
+    [Header("4. Resolution Rotation UI (< [Label] > + Apply)")]
     [SerializeField] private Button resolutionPrevButton;
     [SerializeField] private Button resolutionNextButton;
+    [SerializeField] private Button resolutionApplyButton;
     [SerializeField] private TMP_Text resolutionLabelText;
 
-    [Header("5. Apply & Save")]
-    [Tooltip("If true, applies and saves to the active profile immediately on click.")]
-    [SerializeField] private bool applyImmediatelyOnClick = true;
-    [Tooltip("Optional: wire a 'Proceed / Apply' button if applyImmediatelyOnClick is unchecked.")]
-    [SerializeField] private Button proceedApplyButton;
+    [Header("5. Editor Preview Options")]
+    [SerializeField] private bool enableEditorVisualPreview = true;
 
-    // =========================================================================
-    // 4. LIFECYCLE
-    // =========================================================================
+    private int pendingFullscreen = 1;
+    private int pendingResolutionIndex = 2;
 
     private void OnEnable()
     {
         if (SettingsVaultBridge.Instance != null)
-            SettingsVaultBridge.Instance.OnAllSettingsReloaded += RefreshAndApplyAll;
+            SettingsVaultBridge.Instance.OnAllSettingsReloaded += LoadFromVaultAndApplyAll;
     }
 
     private void OnDisable()
     {
         if (SettingsVaultBridge.Instance != null)
-            SettingsVaultBridge.Instance.OnAllSettingsReloaded -= RefreshAndApplyAll;
+            SettingsVaultBridge.Instance.OnAllSettingsReloaded -= LoadFromVaultAndApplyAll;
     }
 
     private void Start()
     {
         WireButton(fullscreenToggleButton, OnClickToggleFullscreen);
-        WireButton(resolutionPrevButton, OnClickResolutionPrev);
-        WireButton(resolutionNextButton, OnClickResolutionNext);
-        WireButton(proceedApplyButton, ApplyCurrentDisplaySettings);
+        WireButton(resolutionPrevButton, () => StepPendingResolution(-1));
+        WireButton(resolutionNextButton, () => StepPendingResolution(1));
+        WireButton(resolutionApplyButton, ApplyResolution);
 
-        RefreshAndApplyAll();
+        LoadFromVaultAndApplyAll();
     }
 
     private void WireButton(Button btn, UnityEngine.Events.UnityAction action)
@@ -94,99 +79,71 @@ public class DisplayControl : MonoBehaviour
         btn.onClick.AddListener(action);
     }
 
-    // =========================================================================
-    // 5. BUTTON HANDLERS
-    // =========================================================================
-
-    public void OnClickToggleFullscreen()
+    public void LoadFromVaultAndApplyAll()
     {
         if (SettingsVaultBridge.Instance == null) return;
 
-        SettingsVaultBridge.Instance.FlipToggle(fullscreenSettingId, autoSave: applyImmediatelyOnClick);
+        pendingFullscreen = SettingsVaultBridge.Instance.GetInt(fullscreenSettingId, 1);
+        pendingResolutionIndex = Mathf.Clamp(
+            SettingsVaultBridge.Instance.GetInt(resolutionSettingId, 2),
+            0, Mathf.Max(0, resolutionPresets.Count - 1)
+        );
+
         RefreshUI();
-
-        if (applyImmediatelyOnClick)
-            ApplyCurrentDisplaySettings();
+        ApplyDisplayInternal();
     }
 
-    public void OnClickResolutionPrev()
+    private void OnClickToggleFullscreen()
     {
-        StepResolution(-1);
-    }
-
-    public void OnClickResolutionNext()
-    {
-        StepResolution(1);
-    }
-
-    private void StepResolution(int direction)
-    {
-        if (SettingsVaultBridge.Instance == null || resolutionPresets.Count == 0) return;
-
-        SettingsVaultBridge.Instance.StepRotation(resolutionSettingId, direction, autoSave: applyImmediatelyOnClick);
+        pendingFullscreen = pendingFullscreen == 1 ? 0 : 1;
+        SettingsVaultBridge.Instance?.SetInt(fullscreenSettingId, pendingFullscreen, autoSave: true);
         RefreshUI();
-
-        if (applyImmediatelyOnClick)
-            ApplyCurrentDisplaySettings();
+        ApplyDisplayInternal();
     }
 
-    // =========================================================================
-    // 6. APPLY & REFRESH
-    // =========================================================================
-
-    public void RefreshAndApplyAll()
+    private void StepPendingResolution(int direction)
     {
+        if (resolutionPresets.Count == 0) return;
+        pendingResolutionIndex = (pendingResolutionIndex + direction) % resolutionPresets.Count;
+        if (pendingResolutionIndex < 0) pendingResolutionIndex += resolutionPresets.Count;
         RefreshUI();
-        ApplyCurrentDisplaySettings();
+    }
+
+    public void ApplyResolution()
+    {
+        SettingsVaultBridge.Instance?.SetInt(resolutionSettingId, pendingResolutionIndex, autoSave: true);
+        ApplyDisplayInternal();
     }
 
     public void RefreshUI()
     {
-        if (SettingsVaultBridge.Instance == null) return;
-
         if (fullscreenStateText != null)
-            fullscreenStateText.text = SettingsVaultBridge.Instance.GetDisplayLabel(fullscreenSettingId);
+            fullscreenStateText.text = pendingFullscreen == 1 ? "ON" : "OFF";
 
-        if (resolutionLabelText != null)
-        {
-            int idx = GetClampedResolutionIndex();
-            resolutionLabelText.text = resolutionPresets.Count > 0
-                ? resolutionPresets[idx].label
-                : SettingsVaultBridge.Instance.GetDisplayLabel(resolutionSettingId);
-        }
+        if (resolutionLabelText != null && resolutionPresets.Count > 0)
+            resolutionLabelText.text = resolutionPresets[Mathf.Clamp(pendingResolutionIndex, 0, resolutionPresets.Count - 1)].label;
     }
 
-    public void ApplyCurrentDisplaySettings()
+    private void ApplyDisplayInternal()
     {
-        if (SettingsVaultBridge.Instance == null || resolutionPresets.Count == 0) return;
+        if (resolutionPresets.Count == 0) return;
 
-        bool isFullscreen = SettingsVaultBridge.Instance.GetToggle(fullscreenSettingId);
-        int idx = GetClampedResolutionIndex();
-        ResolutionPreset preset = resolutionPresets[idx];
+        bool isFullscreen = pendingFullscreen == 1;
+        ResolutionPreset preset = resolutionPresets[Mathf.Clamp(pendingResolutionIndex, 0, resolutionPresets.Count - 1)];
 
+        // Real standalone build behavior
         Screen.SetResolution(preset.width, preset.height, isFullscreen);
-        Debug.Log($"[DisplayControl] Applied {preset.width}x{preset.height} | Fullscreen={isFullscreen}");
+
+#if UNITY_EDITOR
+        // Visual preview inside the undocked Unity Editor Game window
+        if (enableEditorVisualPreview && Camera.main != null)
+        {
+            float scale = isFullscreen ? 1.0f : Mathf.Clamp(preset.editorPreviewScale, 0.5f, 1.0f);
+            float offset = (1.0f - scale) * 0.5f;
+            Camera.main.rect = new Rect(offset, offset, scale, scale);
+        }
+#endif
+
+        Debug.Log($"[F3 DisplayControl] Applied {preset.width}x{preset.height} | Fullscreen={isFullscreen}");
     }
-
-    private int GetClampedResolutionIndex()
-    {
-        int raw = SettingsVaultBridge.Instance != null
-            ? SettingsVaultBridge.Instance.GetInt(resolutionSettingId, 2)
-            : 2;
-
-        return Mathf.Clamp(raw, 0, Mathf.Max(0, resolutionPresets.Count - 1));
-    }
-
-    // =========================================================================
-    // 7. STANDALONE INSPECTOR TEST BENCH
-    // =========================================================================
-
-    [ContextMenu("Test 1: Toggle Fullscreen")]
-    private void TestToggleFullscreen() => OnClickToggleFullscreen();
-
-    [ContextMenu("Test 2: Next Resolution (+)")]
-    private void TestNextRes() => OnClickResolutionNext();
-
-    [ContextMenu("Test 3: Apply & Log Current Display")]
-    private void TestApply() => ApplyCurrentDisplaySettings();
 }
