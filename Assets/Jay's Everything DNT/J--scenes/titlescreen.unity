@@ -4225,6 +4225,7 @@ GameObject:
   - component: {fileID: 546110681}
   - component: {fileID: 546110682}
   - component: {fileID: 546110683}
+  - component: {fileID: 546110684}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -4444,22 +4445,26 @@ MonoBehaviour:
   - label: 1280x720
     width: 1280
     height: 720
+    editorPreviewScale: 0.67
   - label: 1600x900
     width: 1600
     height: 900
+    editorPreviewScale: 0.83
   - label: 1920x1080
     width: 1920
     height: 1080
+    editorPreviewScale: 1
   - label: 2560x1440
     width: 2560
     height: 1440
+    editorPreviewScale: 1
   fullscreenToggleButton: {fileID: 561752298}
   fullscreenStateText: {fileID: 1738753027}
   resolutionPrevButton: {fileID: 1352891268}
   resolutionNextButton: {fileID: 363286}
+  resolutionApplyButton: {fileID: 0}
   resolutionLabelText: {fileID: 1915119705}
-  applyImmediatelyOnClick: 1
-  proceedApplyButton: {fileID: 177480222}
+  enableEditorVisualPreview: 1
 --- !u!114 &546110682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4551,6 +4556,24 @@ MonoBehaviour:
   muteUnfocusedToggleButton: {fileID: 2070743737}
   muteUnfocusedApplyButton: {fileID: 2070743737}
   muteUnfocusedStateText: {fileID: 522880236}
+--- !u!114 &546110684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546110673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92715b0c5c186db45980698564a4b133, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QualityPresetMasterPatch
+  qualitySettingId: set_quality
+  vsyncSettingId: set_vsync
+  targetFpsSettingId: set_target_fps
+  pixelPerfectSettingId: set_pixel_perfect
+  shakeSettingId: set_shake
+  f4Orchestrator: {fileID: 546110682}
 --- !u!1 &561752296
 GameObject:
   m_ObjectHideFlags: 0
@@ -6390,7 +6413,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1116483669}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.9255784
+  m_Size: 0.92557853
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -13415,7 +13438,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1208762704}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.2793354
+  m_Size: 0.27933544
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
