@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 94733402}
   - component: {fileID: 94733404}
   - component: {fileID: 94733403}
+  - component: {fileID: 94733405}
   m_Layer: 0
   m_Name: '[Managers]'
   m_TagString: Untagged
@@ -418,6 +419,26 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &94733405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94733398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cb975955e529944eb43769e44e3f861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FpsCounterOverlay
+  fpsOverlaySettingId: set_fps_overlay
+  startVisibleIfNoVault: 0
+  refreshInterval: 0.25
+  displayFormat: '{0} FPS'
+  fpsText: {fileID: 0}
+  autoFontSize: 24
+  autoTopRightPadding: {x: -20, y: -20}
+  autoTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &907932541
 GameObject:
   m_ObjectHideFlags: 0
@@ -690,6 +711,7 @@ GameObject:
   - component: {fileID: 2121654761}
   - component: {fileID: 2121654760}
   - component: {fileID: 2121654764}
+  - component: {fileID: 2121654765}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -798,6 +820,26 @@ MonoBehaviour:
   holdDuration: 1.3
   fadeOutDuration: 1
   nextSceneName: profile
+--- !u!114 &2121654765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2121654759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cb975955e529944eb43769e44e3f861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FpsCounterOverlay
+  fpsOverlaySettingId: set_fps_overlay
+  startVisibleIfNoVault: 1
+  refreshInterval: 0.25
+  displayFormat: '{0} FPS'
+  fpsText: {fileID: 0}
+  autoFontSize: 18
+  autoTopRightPadding: {x: -20, y: -20}
+  autoTextColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
