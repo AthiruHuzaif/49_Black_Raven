@@ -5,22 +5,13 @@ using UnityEngine.UI;
 
 /// <summary>
 /// F4: Render Pipeline Telemetry Orchestrator.
-/// Manages Quality Preset, V-Sync, Target Frame Rate, Pixel Perfect Camera priority read,
-/// FPS Overlay visibility flag, and Screen Shake Multiplier via SettingsVaultBridge.
+/// Every setting has its own isolated Apply button to prevent false saves or wiring breaks.
 /// </summary>
 public class RenderPipelineTelemetryOrchestrator : MonoBehaviour
 {
-    // =========================================================================
-    // 1. STATIC TELEMETRY (Readable by Any Teammate Gameplay Script)
-    // =========================================================================
-
     public static float ScreenShakeMultiplier { get; private set; } = 1.0f;
     public static bool IsPixelPerfectEnabled { get; private set; } = true;
     public static bool IsFpsOverlayRequested { get; private set; } = false;
-
-    // =========================================================================
-    // 2. SETTINGS VAULT KEYS (Matches SettingsVaultBridge Schema)
-    // =========================================================================
 
     [Header("1. SettingsVaultBridge Keys")]
     [SerializeField] private string qualitySettingId = "set_quality";
@@ -30,79 +21,85 @@ public class RenderPipelineTelemetryOrchestrator : MonoBehaviour
     [SerializeField] private string fpsOverlaySettingId = "set_fps_overlay";
     [SerializeField] private string shakeSettingId = "set_shake";
 
-    // =========================================================================
-    // 3. DISCRETE VALUE TABLES (Order Matches SettingsVaultBridge optionLabels)
-    // =========================================================================
-
     [Header("2. Discrete Telemetry Tables")]
-    [SerializeField] private List<int> targetFpsValues = new List<int> { 30, 60, 120, -1 }; // -1 = Uncapped
+    [SerializeField] private List<int> targetFpsValues = new List<int> { 30, 60, 120, -1 };
     [SerializeField] private List<float> shakeMultipliers = new List<float> { 0f, 0.5f, 1.0f, 1.5f };
 
-    // =========================================================================
-    // 4. UI REFERENCES (All Rotators & Single ON/OFF Toggles)
-    // =========================================================================
-
-    [Header("3. Quality Preset (< [Low/Mid/High/Ultima] >)")]
+    [Header("3. Quality Preset")]
     [SerializeField] private Button qualityPrevButton;
     [SerializeField] private Button qualityNextButton;
+    [SerializeField] private Button qualityApplyButton;
     [SerializeField] private TMP_Text qualityLabelText;
 
-    [Header("4. V-Sync Toggle (Single ON/OFF Button)")]
+    [Header("4. V-Sync Toggle (Single ON/OFF)")]
     [SerializeField] private Button vsyncToggleButton;
+    [SerializeField] private Button vsyncApplyButton;
     [SerializeField] private TMP_Text vsyncStateText;
 
-    [Header("5. Target Frame Rate (< [30/60/120/Uncapped] >)")]
+    [Header("5. Target Frame Rate")]
     [SerializeField] private Button targetFpsPrevButton;
     [SerializeField] private Button targetFpsNextButton;
+    [SerializeField] private Button targetFpsApplyButton;
     [SerializeField] private TMP_Text targetFpsLabelText;
 
-    [Header("6. Pixel Perfect Camera Toggle (Single ON/OFF Button)")]
+    [Header("6. Pixel Perfect Camera Toggle (Single ON/OFF)")]
     [SerializeField] private Button pixelPerfectToggleButton;
+    [SerializeField] private Button pixelPerfectApplyButton;
     [SerializeField] private TMP_Text pixelPerfectStateText;
 
-    [Header("7. FPS Counter Overlay Toggle (Single ON/OFF Button)")]
+    [Header("7. FPS Counter Overlay Toggle (Single ON/OFF)")]
     [SerializeField] private Button fpsOverlayToggleButton;
+    [SerializeField] private Button fpsOverlayApplyButton;
     [SerializeField] private TMP_Text fpsOverlayStateText;
 
-    [Header("8. Screen Shake Multiplier (< [0%/50%/100%/150%] >)")]
+    [Header("8. Screen Shake Multiplier")]
     [SerializeField] private Button shakePrevButton;
     [SerializeField] private Button shakeNextButton;
+    [SerializeField] private Button shakeApplyButton;
     [SerializeField] private TMP_Text shakeLabelText;
 
-    [Header("9. Apply Behavior")]
-    [SerializeField] private bool applyImmediatelyOnClick = true;
-    [SerializeField] private Button proceedApplyButton;
-
-    // =========================================================================
-    // 5. LIFECYCLE
-    // =========================================================================
+    // Pending (staged) values so nothing saves until that row's own Apply button is clicked
+    private int pendingQuality;
+    private int pendingVsync;
+    private int pendingTargetFps;
+    private int pendingPixelPerfect;
+    private int pendingFpsOverlay;
+    private int pendingShake;
 
     private void OnEnable()
     {
         if (SettingsVaultBridge.Instance != null)
-            SettingsVaultBridge.Instance.OnAllSettingsReloaded += RefreshAndApplyAll;
+            SettingsVaultBridge.Instance.OnAllSettingsReloaded += LoadFromVaultAndApplyAll;
     }
 
     private void OnDisable()
     {
         if (SettingsVaultBridge.Instance != null)
-            SettingsVaultBridge.Instance.OnAllSettingsReloaded -= RefreshAndApplyAll;
+            SettingsVaultBridge.Instance.OnAllSettingsReloaded -= LoadFromVaultAndApplyAll;
     }
 
     private void Start()
     {
-        WireButton(qualityPrevButton, () => StepAndApply(qualitySettingId, -1));
-        WireButton(qualityNextButton, () => StepAndApply(qualitySettingId, 1));
-        WireButton(vsyncToggleButton, () => FlipAndApply(vsyncSettingId));
-        WireButton(targetFpsPrevButton, () => StepAndApply(targetFpsSettingId, -1));
-        WireButton(targetFpsNextButton, () => StepAndApply(targetFpsSettingId, 1));
-        WireButton(pixelPerfectToggleButton, () => FlipAndApply(pixelPerfectSettingId));
-        WireButton(fpsOverlayToggleButton, () => FlipAndApply(fpsOverlaySettingId));
-        WireButton(shakePrevButton, () => StepAndApply(shakeSettingId, -1));
-        WireButton(shakeNextButton, () => StepAndApply(shakeSettingId, 1));
-        WireButton(proceedApplyButton, ApplyAllTelemetry);
+        // Step/Toggle buttons (only change pending UI state)
+        WireButton(qualityPrevButton, () => { pendingQuality = WrapIndex(pendingQuality - 1, 4); RefreshUI(); });
+        WireButton(qualityNextButton, () => { pendingQuality = WrapIndex(pendingQuality + 1, 4); RefreshUI(); });
+        WireButton(vsyncToggleButton, () => { pendingVsync = Flip(pendingVsync); RefreshUI(); });
+        WireButton(targetFpsPrevButton, () => { pendingTargetFps = WrapIndex(pendingTargetFps - 1, targetFpsValues.Count); RefreshUI(); });
+        WireButton(targetFpsNextButton, () => { pendingTargetFps = WrapIndex(pendingTargetFps + 1, targetFpsValues.Count); RefreshUI(); });
+        WireButton(pixelPerfectToggleButton, () => { pendingPixelPerfect = Flip(pendingPixelPerfect); RefreshUI(); });
+        WireButton(fpsOverlayToggleButton, () => { pendingFpsOverlay = Flip(pendingFpsOverlay); RefreshUI(); });
+        WireButton(shakePrevButton, () => { pendingShake = WrapIndex(pendingShake - 1, shakeMultipliers.Count); RefreshUI(); });
+        WireButton(shakeNextButton, () => { pendingShake = WrapIndex(pendingShake + 1, shakeMultipliers.Count); RefreshUI(); });
 
-        RefreshAndApplyAll();
+        // Isolated per-setting Apply buttons
+        WireButton(qualityApplyButton, ApplyQuality);
+        WireButton(vsyncApplyButton, ApplyVSync);
+        WireButton(targetFpsApplyButton, ApplyTargetFps);
+        WireButton(pixelPerfectApplyButton, ApplyPixelPerfect);
+        WireButton(fpsOverlayApplyButton, ApplyFpsOverlay);
+        WireButton(shakeApplyButton, ApplyShake);
+
+        LoadFromVaultAndApplyAll();
     }
 
     private void WireButton(Button btn, UnityEngine.Events.UnityAction action)
@@ -112,112 +109,94 @@ public class RenderPipelineTelemetryOrchestrator : MonoBehaviour
         btn.onClick.AddListener(action);
     }
 
-    // =========================================================================
-    // 6. GENERIC STEP / FLIP DISPATCHERS
-    // =========================================================================
+    private int WrapIndex(int idx, int count)
+    {
+        if (count <= 0) return 0;
+        idx %= count;
+        return idx < 0 ? idx + count : idx;
+    }
 
-    private void StepAndApply(string settingId, int direction)
+    private int Flip(int val) => val == 1 ? 0 : 1;
+
+    public void LoadFromVaultAndApplyAll()
     {
         if (SettingsVaultBridge.Instance == null) return;
 
-        SettingsVaultBridge.Instance.StepRotation(settingId, direction, autoSave: applyImmediatelyOnClick);
+        pendingQuality = SettingsVaultBridge.Instance.GetInt(qualitySettingId, 2);
+        pendingVsync = SettingsVaultBridge.Instance.GetInt(vsyncSettingId, 0);
+        pendingTargetFps = SettingsVaultBridge.Instance.GetInt(targetFpsSettingId, 1);
+        pendingPixelPerfect = SettingsVaultBridge.Instance.GetInt(pixelPerfectSettingId, 1);
+        pendingFpsOverlay = SettingsVaultBridge.Instance.GetInt(fpsOverlaySettingId, 0);
+        pendingShake = SettingsVaultBridge.Instance.GetInt(shakeSettingId, 2);
+
         RefreshUI();
-
-        if (applyImmediatelyOnClick)
-            ApplyAllTelemetry();
-    }
-
-    private void FlipAndApply(string settingId)
-    {
-        if (SettingsVaultBridge.Instance == null) return;
-
-        SettingsVaultBridge.Instance.FlipToggle(settingId, autoSave: applyImmediatelyOnClick);
-        RefreshUI();
-
-        if (applyImmediatelyOnClick)
-            ApplyAllTelemetry();
-    }
-
-    // =========================================================================
-    // 7. APPLY & REFRESH PIPELINE
-    // =========================================================================
-
-    public void RefreshAndApplyAll()
-    {
-        RefreshUI();
-        ApplyAllTelemetry();
+        ApplyQuality();
+        ApplyVSync();
+        ApplyTargetFps();
+        ApplyPixelPerfect();
+        ApplyFpsOverlay();
+        ApplyShake();
     }
 
     public void RefreshUI()
     {
-        if (SettingsVaultBridge.Instance == null) return;
+        string[] qualityNames = { "Low", "Mid", "High", "Ultima" };
+        string[] fpsNames = { "30", "60", "120", "Uncapped" };
+        string[] shakeNames = { "0%", "50%", "100%", "150%" };
 
-        SetLabel(qualityLabelText, qualitySettingId);
-        SetLabel(vsyncStateText, vsyncSettingId);
-        SetLabel(targetFpsLabelText, targetFpsSettingId);
-        SetLabel(pixelPerfectStateText, pixelPerfectSettingId);
-        SetLabel(fpsOverlayStateText, fpsOverlaySettingId);
-        SetLabel(shakeLabelText, shakeSettingId);
+        if (qualityLabelText != null) qualityLabelText.text = qualityNames[Mathf.Clamp(pendingQuality, 0, qualityNames.Length - 1)];
+        if (vsyncStateText != null) vsyncStateText.text = pendingVsync == 1 ? "ON" : "OFF";
+        if (targetFpsLabelText != null) targetFpsLabelText.text = fpsNames[Mathf.Clamp(pendingTargetFps, 0, fpsNames.Length - 1)];
+        if (pixelPerfectStateText != null) pixelPerfectStateText.text = pendingPixelPerfect == 1 ? "ON" : "OFF";
+        if (fpsOverlayStateText != null) fpsOverlayStateText.text = pendingFpsOverlay == 1 ? "ON" : "OFF";
+        if (shakeLabelText != null) shakeLabelText.text = shakeNames[Mathf.Clamp(pendingShake, 0, shakeNames.Length - 1)];
     }
 
-    private void SetLabel(TMP_Text target, string settingId)
-    {
-        if (target != null && SettingsVaultBridge.Instance != null)
-            target.text = SettingsVaultBridge.Instance.GetDisplayLabel(settingId);
-    }
+    // --- Isolated Apply Methods ---
 
-    public void ApplyAllTelemetry()
+    public void ApplyQuality()
     {
-        if (SettingsVaultBridge.Instance == null) return;
-
-        // 1. Quality Preset (clamped safely to project's defined Quality Levels)
-        int qualityIdx = SettingsVaultBridge.Instance.GetInt(qualitySettingId, 2);
         int maxQuality = Mathf.Max(0, QualitySettings.names.Length - 1);
-        QualitySettings.SetQualityLevel(Mathf.Clamp(qualityIdx, 0, maxQuality), true);
-
-        // 2. V-Sync (0 = Off, 1 = Every V-Blank)
-        bool vsyncOn = SettingsVaultBridge.Instance.GetToggle(vsyncSettingId);
-        QualitySettings.vSyncCount = vsyncOn ? 1 : 0;
-
-        // 3. Target Frame Rate (only actively caps when V-Sync is OFF)
-        int fpsIdx = Mathf.Clamp(
-            SettingsVaultBridge.Instance.GetInt(targetFpsSettingId, 1),
-            0, Mathf.Max(0, targetFpsValues.Count - 1)
-        );
-        int desiredFps = targetFpsValues.Count > 0 ? targetFpsValues[fpsIdx] : 60;
-        Application.targetFrameRate = desiredFps;
-
-        // 4. Pixel Perfect Camera priority read flag
-        IsPixelPerfectEnabled = SettingsVaultBridge.Instance.GetToggle(pixelPerfectSettingId);
-
-        // 5. FPS Overlay visibility flag (consumed by F5 FpsCounterOverlay)
-        IsFpsOverlayRequested = SettingsVaultBridge.Instance.GetToggle(fpsOverlaySettingId);
-
-        // 6. Screen Shake Multiplier (consumed by teammate camera scripts)
-        int shakeIdx = Mathf.Clamp(
-            SettingsVaultBridge.Instance.GetInt(shakeSettingId, 2),
-            0, Mathf.Max(0, shakeMultipliers.Count - 1)
-        );
-        ScreenShakeMultiplier = shakeMultipliers.Count > 0 ? shakeMultipliers[shakeIdx] : 1.0f;
-
-        Debug.Log(
-            $"[RenderPipelineTelemetryOrchestrator] Applied -> " +
-            $"Quality={QualitySettings.GetQualityLevel()} | VSync={vsyncOn} | " +
-            $"TargetFPS={desiredFps} | PixelPerfect={IsPixelPerfectEnabled} | " +
-            $"FpsOverlay={IsFpsOverlayRequested} | Shake={ScreenShakeMultiplier:0.00}x"
-        );
+        QualitySettings.SetQualityLevel(Mathf.Clamp(pendingQuality, 0, maxQuality), true);
+        SettingsVaultBridge.Instance?.SetInt(qualitySettingId, pendingQuality, autoSave: true);
+        Debug.Log($"[F4] Applied Quality = {pendingQuality}");
     }
 
-    // =========================================================================
-    // 8. STANDALONE INSPECTOR TEST BENCH
-    // =========================================================================
+    public void ApplyVSync()
+    {
+        QualitySettings.vSyncCount = pendingVsync == 1 ? 1 : 0;
+        SettingsVaultBridge.Instance?.SetInt(vsyncSettingId, pendingVsync, autoSave: true);
+        Debug.Log($"[F4] Applied V-Sync = {(pendingVsync == 1 ? "ON" : "OFF")}");
+    }
 
-    [ContextMenu("Test 1: Toggle V-Sync")]
-    private void TestToggleVSync() => FlipAndApply(vsyncSettingId);
+    public void ApplyTargetFps()
+    {
+        int idx = Mathf.Clamp(pendingTargetFps, 0, Mathf.Max(0, targetFpsValues.Count - 1));
+        int fps = targetFpsValues.Count > 0 ? targetFpsValues[idx] : 60;
+        Application.targetFrameRate = fps;
+        SettingsVaultBridge.Instance?.SetInt(targetFpsSettingId, pendingTargetFps, autoSave: true);
+        Debug.Log($"[F4] Applied Target FPS = {fps}");
+    }
 
-    [ContextMenu("Test 2: Cycle Target FPS (+)")]
-    private void TestCycleFps() => StepAndApply(targetFpsSettingId, 1);
+    public void ApplyPixelPerfect()
+    {
+        IsPixelPerfectEnabled = pendingPixelPerfect == 1;
+        SettingsVaultBridge.Instance?.SetInt(pixelPerfectSettingId, pendingPixelPerfect, autoSave: true);
+        Debug.Log($"[F4] Applied Pixel Perfect = {IsPixelPerfectEnabled}");
+    }
 
-    [ContextMenu("Test 3: Apply & Print Telemetry State")]
-    private void TestApplyAll() => ApplyAllTelemetry();
+    public void ApplyFpsOverlay()
+    {
+        IsFpsOverlayRequested = pendingFpsOverlay == 1;
+        SettingsVaultBridge.Instance?.SetInt(fpsOverlaySettingId, pendingFpsOverlay, autoSave: true);
+        Debug.Log($"[F4] Applied FPS Overlay = {IsFpsOverlayRequested}");
+    }
+
+    public void ApplyShake()
+    {
+        int idx = Mathf.Clamp(pendingShake, 0, Mathf.Max(0, shakeMultipliers.Count - 1));
+        ScreenShakeMultiplier = shakeMultipliers.Count > 0 ? shakeMultipliers[idx] : 1.0f;
+        SettingsVaultBridge.Instance?.SetInt(shakeSettingId, pendingShake, autoSave: true);
+        Debug.Log($"[F4] Applied Screen Shake = {ScreenShakeMultiplier:0.00}x");
+    }
 }
