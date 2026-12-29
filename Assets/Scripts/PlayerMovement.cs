@@ -175,6 +175,23 @@ public class PlayerMovement2D : MonoBehaviour
     /// <summary>True while Run Break is actively decelerating the player.</summary>
     public bool IsBraking { get; private set; }
 
+    /// <summary>0 when braking starts, approaches 1 as the player comes to a stop. 0 when not braking.</summary>
+    public float BrakeProgress { get; private set; }
+
+    private float brakeStartSpeed;
+    private bool brakeLocked; // stops Run Break restarting right after it was cancelled
+
+    /// <summary>True while a movement key is held, or jump/dash was pressed this frame.</summary>
+    public bool HasActionInput =>
+        ReadMoveInput().sqrMagnitude > 0.0001f || ReadJumpPressed() || ReadDashPressed();
+
+    /// <summary>Cancels Run Break and keeps it off until you move again or slow down.</summary>
+    public void CancelBrake()
+    {
+        brakeLocked = true;
+        StopBraking();
+    }
+
     /// <summary>True while a dash is active and can be cancelled into an attack.</summary>
     public bool CanCancelDash { get { return isDashing; } }
 
@@ -192,6 +209,15 @@ public class PlayerMovement2D : MonoBehaviour
         dashCooldownTimer = dashCooldown;
 
         Debug.Log($"[PlayerMovement] Dash cancelled into attack. Facing: {(dir > 0 ? "Right" : "Left")}");
+    }
+    
+    private void StopBraking()
+    {
+        if (!IsBraking && BrakeProgress == 0f) return;
+
+        IsBraking = false;
+        BrakeProgress = 0f;
+        brakeStartSpeed = 0f;
     }
 
     private Vector2 Velocity
@@ -231,7 +257,8 @@ public class PlayerMovement2D : MonoBehaviour
                 m1attack = attack.gameObject;
         }
     }
-//these are to enable playermovement to work with the new input sysstem and to disable it when not needed
+
+    //these are to enable playermovement to work with the new input sysstem and to disable it when not needed
     private void OnEnable()
     {
         if (moveAction != null && moveAction.action != null) moveAction.action.Enable();
@@ -245,7 +272,8 @@ public class PlayerMovement2D : MonoBehaviour
         if (jumpAction != null && jumpAction.action != null) jumpAction.action.Disable();
         if (dashAction != null && dashAction.action != null) dashAction.action.Disable();
     }
-//these are the main update and fixedupdate functions that handle player input and movementt
+
+    //these are the main update and fixedupdate functions that handle player input and movementt
     private void Update()
     {
         moveInput = ReadMoveInput();
@@ -282,6 +310,16 @@ public class PlayerMovement2D : MonoBehaviour
         if (flipSprite && spriteRenderer != null && Mathf.Abs(moveInput.x) > 0.01f)
         {
             spriteRenderer.flipX = moveInput.x < 0f;
+        }
+
+        bool anyMoveInput = Mathf.Abs(moveInput.x) > 0.01f
+                            || jumpPressed
+                            || dashRequested
+                            || downPressed;
+
+        if (anyMoveInput)
+        {
+            StopBraking();
         }
     }
 
@@ -357,7 +395,6 @@ public class PlayerMovement2D : MonoBehaviour
         {
             isSlamming = true;
             downslamTimer = downslamDuration;
-            downslamRequested = false;
         }
         downslamRequested = false;
 
@@ -369,16 +406,25 @@ public class PlayerMovement2D : MonoBehaviour
             Velocity = new Vector2(slamX, -downslamSpeed);
         }
 
+        // Run Break can never stay active while dashing, slamming, airborne, or on ice
+        if (isDashing || isSlamming || !grounded || iceMovement)
+            StopBraking();
+
         // Fast fall: hold down in mid-air to drop faster
         if (!grounded && !isDashing && !isSlamming && moveInput.y < -0.5f && Velocity.y < 0f)
         {
             float extraGravity = Physics2D.gravity.y * rb.gravityScale * (fastFallMultiplier - 1f) * Time.fixedDeltaTime;
             Velocity = new Vector2(Velocity.x, Velocity.y + extraGravity);
         }
+
         // Normal movement (disabled while dashing or slamming)
-        else if (!isDashing && (grounded || airControl))
+        if (!isDashing && !isSlamming && (grounded || airControl))
         {
             bool hasInput = Mathf.Abs(moveInput.x) > 0.01f;
+
+            // Any movement key cancels Run Break immediately
+            if (hasInput)
+                StopBraking();
 
             if (!hasInput && iceMovement)
             {
@@ -390,26 +436,47 @@ public class PlayerMovement2D : MonoBehaviour
                 IsSliding = false;
 
                 float targetSpeed = hasInput ? moveInput.x * moveSpeed : 0f;
+                float currentSpeed = Velocity.x;
 
-                // Run Break: stronger, snappier deceleration when releasing keys while moving fast.
+                // Turnaround: input is opposite to the current movement direction
+                bool reversing = hasInput
+                                 && Mathf.Abs(currentSpeed) > 0.01f
+                                 && Mathf.Sign(moveInput.x) != Mathf.Sign(currentSpeed);
+
+                // Allow Run Break again once the player moves or has slowed down
+                if (hasInput || Mathf.Abs(currentSpeed) <= runBreakSpeedThreshold)
+                    brakeLocked = false;
+
+                // Run Break starts only when letting go at high speed on the ground (small steps won't trigger it)
+                if (!hasInput && useRunBreak && grounded && !IsBraking && !brakeLocked
+                    && Mathf.Abs(currentSpeed) > runBreakSpeedThreshold)
+                {
+                    IsBraking = true;
+                    brakeStartSpeed = Mathf.Abs(currentSpeed);
+                    BrakeProgress = 0f;
+                }
+
                 float decelRate;
-                if (!hasInput && useRunBreak && !iceMovement && Mathf.Abs(Velocity.x) > runBreakSpeedThreshold)
-                {
-                    decelRate = grounded ? runBreakDeceleration : airFriction;
-                }
+                if (hasInput)
+                    decelRate = (reversing && snappyTurnaround) ? turnaroundDeceleration : acceleration;
+                else if (IsBraking)
+                    decelRate = runBreakDeceleration;
                 else
-                {
-                    // When letting go, use ground/air friction instead of the normal acceleration rate.
-                    decelRate = hasInput ? acceleration : (grounded ? groundFriction : airFriction);
-                }
+                    decelRate = grounded ? groundFriction : airFriction;
 
                 float newSpeed = decelRate <= 0f
                     ? targetSpeed
-                    : Mathf.MoveTowards(Velocity.x, targetSpeed, decelRate * Time.fixedDeltaTime);
+                    : Mathf.MoveTowards(currentSpeed, targetSpeed, decelRate * Time.fixedDeltaTime);
                 Velocity = new Vector2(newSpeed, Velocity.y);
 
-                // Track braking state for animation (readable by PlayerAnimation)
-                IsBraking = !hasInput && useRunBreak && !iceMovement && Mathf.Abs(Velocity.x) > runBreakSpeedThreshold;
+                // Braking lasts until the player has actually stopped
+                if (IsBraking)
+                {
+                    if (Mathf.Abs(newSpeed) <= runBreakStopSpeed)
+                        StopBraking();
+                    else
+                        BrakeProgress = Mathf.Clamp01(1f - Mathf.Abs(newSpeed) / Mathf.Max(0.01f, brakeStartSpeed));
+                }
             }
         }
 

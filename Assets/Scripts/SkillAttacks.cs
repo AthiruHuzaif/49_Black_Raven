@@ -428,6 +428,10 @@ public class SkillAttacks : MonoBehaviour
 
     private void PerformSkill(SkillVariant variant)
     {
+        // Using a skill cancels the brake animation
+        if (TryGetComponent(out PlayerAnimation playerAnimation))
+            playerAnimation.CancelBrakeAnimation();
+
         skillTimer = GetVariantCooldown(variant);
         skillActiveTimer = GetVariantDuration(variant);
         damagedRoots.Clear();

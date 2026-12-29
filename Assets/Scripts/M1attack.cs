@@ -194,6 +194,10 @@ public class M1Attack : MonoBehaviour
 
     private void PerformAttack()
     {
+        // Attacking cancels the brake animation
+        if (TryGetComponent(out PlayerAnimation playerAnimation))
+            playerAnimation.CancelBrakeAnimation();
+
         // Cancel dash into attack (keeps combat snappy)
         if (movement != null && movement.CanCancelDash)
             movement.CancelDash();
@@ -515,5 +519,3 @@ public class M1Attack : MonoBehaviour
         Gizmos.DrawWireSphere(origin + offset, hitboxRadius);
     }
 }
-
-
