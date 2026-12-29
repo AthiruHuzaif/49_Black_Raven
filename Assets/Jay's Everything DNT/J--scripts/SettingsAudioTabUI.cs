@@ -102,9 +102,9 @@ public class SettingsAudioTabUI : MonoBehaviour
         WireButton(uiPrevButton, () => { pendingUi = ClampVol(pendingUi - volumeStepAmount); RefreshUI(); });
         WireButton(uiNextButton, () => { pendingUi = ClampVol(pendingUi + volumeStepAmount); RefreshUI(); });
 
-        WireButton(audioSyncToggleButton, () => { pendingAudioSync = Flip(pendingAudioSync); RefreshUI(); });
-        WireButton(muteToggleButton, () => { pendingMute = Flip(pendingMute); RefreshUI(); });
-        WireButton(muteUnfocusedToggleButton, () => { pendingMuteUnfocused = Flip(pendingMuteUnfocused); RefreshUI(); });
+        WireButton(audioSyncToggleButton, () => { pendingAudioSync = Flip(pendingAudioSync); RefreshUI(); ApplyAudioSync(); });
+        WireButton(muteToggleButton, () => { pendingMute = Flip(pendingMute); RefreshUI(); ApplyMute(); });
+        WireButton(muteUnfocusedToggleButton, () => { pendingMuteUnfocused = Flip(pendingMuteUnfocused); RefreshUI(); ApplyMuteUnfocused(); });
 
         // Isolated per-setting Apply buttons
         WireButton(masterApplyButton, ApplyMaster);
