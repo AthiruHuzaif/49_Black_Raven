@@ -4223,7 +4223,6 @@ GameObject:
   - component: {fileID: 546110679}
   - component: {fileID: 546110680}
   - component: {fileID: 546110681}
-  - component: {fileID: 546110682}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -4459,47 +4458,6 @@ MonoBehaviour:
   resolutionLabelText: {fileID: 1915119705}
   applyImmediatelyOnClick: 1
   proceedApplyButton: {fileID: 177480222}
---- !u!114 &546110682
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 546110673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e57325559b676b04ab311e0864239824, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RenderPipelineTelemetryOrchestrator
-  qualitySettingId: set_quality
-  vsyncSettingId: set_vsync
-  targetFpsSettingId: set_target_fps
-  pixelPerfectSettingId: set_pixel_perfect
-  fpsOverlaySettingId: set_fps_overlay
-  shakeSettingId: set_shake
-  targetFpsValues: 1e0000003c00000078000000ffffffff
-  shakeMultipliers:
-  - 0
-  - 0.5
-  - 1
-  - 1.5
-  qualityPrevButton: {fileID: 1400943079}
-  qualityNextButton: {fileID: 1609595747}
-  qualityLabelText: {fileID: 2024795469}
-  vsyncToggleButton: {fileID: 103637605}
-  vsyncStateText: {fileID: 847771173}
-  targetFpsPrevButton: {fileID: 2091392295}
-  targetFpsNextButton: {fileID: 482422403}
-  targetFpsLabelText: {fileID: 859302549}
-  pixelPerfectToggleButton: {fileID: 1235977851}
-  pixelPerfectStateText: {fileID: 1275600400}
-  fpsOverlayToggleButton: {fileID: 1776810777}
-  fpsOverlayStateText: {fileID: 1683763027}
-  shakePrevButton: {fileID: 850552394}
-  shakeNextButton: {fileID: 639455377}
-  shakeLabelText: {fileID: 658482731}
-  applyImmediatelyOnClick: 1
-  proceedApplyButton: {fileID: 250316602}
 --- !u!1 &561752296
 GameObject:
   m_ObjectHideFlags: 0

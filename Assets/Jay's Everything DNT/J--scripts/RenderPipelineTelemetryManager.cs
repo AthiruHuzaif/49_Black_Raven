@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// F4: Render Pipeline Telemetry Orchestrator.
 /// Every setting has its own isolated Apply button to prevent false saves or wiring breaks.
 /// </summary>
-public class RenderPipelineTelemetryOrchestrator : MonoBehaviour
+public class RenderPipelineTelemetryManager : MonoBehaviour
 {
     public static float ScreenShakeMultiplier { get; private set; } = 1.0f;
     public static bool IsPixelPerfectEnabled { get; private set; } = true;
@@ -83,11 +83,11 @@ public class RenderPipelineTelemetryOrchestrator : MonoBehaviour
         // Step/Toggle buttons (only change pending UI state)
         WireButton(qualityPrevButton, () => { pendingQuality = WrapIndex(pendingQuality - 1, 4); RefreshUI(); });
         WireButton(qualityNextButton, () => { pendingQuality = WrapIndex(pendingQuality + 1, 4); RefreshUI(); });
-        WireButton(vsyncToggleButton, () => { pendingVsync = Flip(pendingVsync); RefreshUI(); });
+        WireButton(vsyncToggleButton, () => { pendingVsync = Flip(pendingVsync); RefreshUI(); ApplyVSync(); });
+        WireButton(pixelPerfectToggleButton, () => { pendingPixelPerfect = Flip(pendingPixelPerfect); RefreshUI(); ApplyPixelPerfect(); });
+        WireButton(fpsOverlayToggleButton, () => { pendingFpsOverlay = Flip(pendingFpsOverlay); RefreshUI(); ApplyFpsOverlay(); });
         WireButton(targetFpsPrevButton, () => { pendingTargetFps = WrapIndex(pendingTargetFps - 1, targetFpsValues.Count); RefreshUI(); });
         WireButton(targetFpsNextButton, () => { pendingTargetFps = WrapIndex(pendingTargetFps + 1, targetFpsValues.Count); RefreshUI(); });
-        WireButton(pixelPerfectToggleButton, () => { pendingPixelPerfect = Flip(pendingPixelPerfect); RefreshUI(); });
-        WireButton(fpsOverlayToggleButton, () => { pendingFpsOverlay = Flip(pendingFpsOverlay); RefreshUI(); });
         WireButton(shakePrevButton, () => { pendingShake = WrapIndex(pendingShake - 1, shakeMultipliers.Count); RefreshUI(); });
         WireButton(shakeNextButton, () => { pendingShake = WrapIndex(pendingShake + 1, shakeMultipliers.Count); RefreshUI(); });
 
