@@ -41,6 +41,7 @@ public class PlayerHealth : MonoBehaviour
         if (invincibleWhileDashing && movement != null && movement.IsDashing) return;
 
         CurrentHits = Mathf.Max(CurrentHits - damage, 0);
+        Debug.Log($"You take {damage} damage");
 
         if (IsDead) Die();
         else StartCoroutine(Invincibility());
@@ -78,6 +79,6 @@ public class PlayerHealth : MonoBehaviour
 #else
         if (rb != null) rb.velocity = Vector2.zero;
 #endif
-        Debug.Log("You die");
+        Debug.Log("You died");
     }
 }
