@@ -79,6 +79,6 @@ public class PlayerHealth : MonoBehaviour
 #else
         if (rb != null) rb.velocity = Vector2.zero;
 #endif
-        Debug.Log("You died");
+        Debug.Log("You die");
     }
 }

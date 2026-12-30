@@ -1316,12 +1316,28 @@ PrefabInstance:
       value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: dashCooldown
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: maxJumpCount
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: downslamSpeed
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
       propertyPath: groundFriction
       value: 75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: downslamCooldown
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8508043849749094630, guid: 7c42811c4463fbf458b482d0e03a7c66, type: 3}
+      propertyPath: downslamInputThreshold
+      value: 0.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
