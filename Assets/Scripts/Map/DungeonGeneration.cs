@@ -17,7 +17,7 @@ public class DungeonGeneration : MonoBehaviour
     public List<Vector2> loadedRooms = new List<Vector2>();
     public int delayTIme;
 
-    public bool firstStageDone = false;
+    public static bool firstStageDone = false;
     int direction; //0 & 1 - right, 2 & 3 - left, 4 - down
     int delay = 0;
 
@@ -25,6 +25,7 @@ public class DungeonGeneration : MonoBehaviour
 
     private void Start()
     {
+        firstStageDone = false;
         // Allocate a 2D room grid sized by [length, height]
         roomArray = new GameObject[length, height];
 
