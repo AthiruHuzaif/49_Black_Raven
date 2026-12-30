@@ -13,7 +13,7 @@ public class RoomSpawn : MonoBehaviour
             flag = true;
             //generate room
             int r = Random.Range(0, rooms.Length);
-            Instantiate(rooms[r], transform);
+            Instantiate(rooms[r], transform.position, Quaternion.identity, transform);
         }
             
     }

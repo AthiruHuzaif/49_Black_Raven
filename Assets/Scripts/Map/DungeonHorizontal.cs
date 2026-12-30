@@ -12,9 +12,9 @@ public class DungeonHorizontal : MonoBehaviour
     public GameObject[,] roomArray; // 2D grid of spawned rooms, indexed [column, row]
     public List<Vector2> loadedRooms = new List<Vector2>(); // Cells that already have a room
     public int delayTIme; // Frames to wait between generation steps
-
     public bool startAtBottom; // false: top left -> bottom true:  bottom left -> top right
     public static bool firstStageDone = false; // True once the whole map is built
+    public static bool HeroAppear = false; 
     public int seed; // Same seed and settings give the same layout
 
     int direction; // 0 to 3 = right, 4 = up or down

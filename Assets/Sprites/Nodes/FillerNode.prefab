@@ -45,4 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomSpawn
   rooms:
+  - {fileID: 896887706167468288, guid: 2ff59708dfbc0d6489a8541bcd45b7f6, type: 3}
   - {fileID: 5722681979615716580, guid: a6a6747ab2441f240894b57530c3d9e4, type: 3}

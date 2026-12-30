@@ -10,7 +10,7 @@ public class TileSpawn : MonoBehaviour
     {
         int r = Random.Range(0, tilespawn.Length);
         if (tilespawn[r] != null)
-            Instantiate(tilespawn[r], transform);
+            Instantiate(tilespawn[r], transform.position, Quaternion.identity, transform);
 
     }
 }
