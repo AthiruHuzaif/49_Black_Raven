@@ -44,7 +44,6 @@ public class SaveVault : MonoBehaviour
         new VarSchemaEntry { id = "gaftol salt", category = "stored", defaultValue = 0 },
         new VarSchemaEntry { id = "kalius-9", category = "stored", defaultValue = 0 },
         new VarSchemaEntry { id = "akasa_level", category = "progression", defaultValue = 1 },
-        new VarSchemaEntry { id = "akasa_exp", category = "progression", defaultValue = 0 }
     };
 
     [Header("2. Session Persistence")]
