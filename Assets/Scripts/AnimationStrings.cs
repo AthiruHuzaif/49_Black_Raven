@@ -17,4 +17,5 @@ internal class AnimationStrings
     internal static string isOnCelling = "isOnCelling";
     internal static string CanMove = "CanMove";
     internal static string isMoving = "isMoving";
+    internal static string isBraking = "isBraking";
 }
