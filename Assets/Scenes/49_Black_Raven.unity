@@ -896,6 +896,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.057306, y: 8.618676}
   m_EdgeRadius: 0
+<<<<<<< HEAD
 --- !u!1 &1154623457
 GameObject:
   m_ObjectHideFlags: 0
@@ -1034,6 +1035,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+=======
+>>>>>>> 3991e3f9d870b9216c68326670df61da4e9982eb
 --- !u!1 &2028311896
 GameObject:
   m_ObjectHideFlags: 0
@@ -1337,7 +1340,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3521844541762299007, guid: dd722c04478eb2a44bf0643f92f080ba, type: 3}
       propertyPath: m_LocalPosition.x
+<<<<<<< HEAD
       value: 31.83
+=======
+      value: 32.3
+>>>>>>> 3991e3f9d870b9216c68326670df61da4e9982eb
       objectReference: {fileID: 0}
     - target: {fileID: 3521844541762299007, guid: dd722c04478eb2a44bf0643f92f080ba, type: 3}
       propertyPath: m_LocalPosition.y
