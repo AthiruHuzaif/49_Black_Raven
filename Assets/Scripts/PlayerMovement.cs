@@ -481,9 +481,14 @@ public class PlayerMovement2D : MonoBehaviour
         }
 
         // Jump (supports double/multi-jump via maxJumpCount, with jumpInterval cooldown)
+        // canJump enforces the real limits: jumps remaining, cooldown expired, and not currently rising.
         bool canJump = jumpCount < maxJumpCount && jumpCooldownTimer <= 0f && Velocity.y <= 0.01f;
-        // First jump needs ground or coyote time; subsequent jumps (double/triple) work in mid-air
-        bool jumpAllowed = (jumpCount == 0) ? (grounded || coyoteTimer > 0f) : true;
+
+        // Allow jumping mid-air after walking off a ledge even if the player never pressed jump on the ground.
+        // The first jump is available whenever jumps remain; further jumps (double/triple) work in mid-air too.
+        // jumpCount resets to 0 when the player touches the ground (see above), so this cannot be abused
+        // for infinite jumps. Coyote time remains as a grace buffer but is no longer a hard gate.
+        bool jumpAllowed = true;
 
         if ((jumpRequested || jumpBufferTimer > 0f) && jumpAllowed && canJump)
         {
