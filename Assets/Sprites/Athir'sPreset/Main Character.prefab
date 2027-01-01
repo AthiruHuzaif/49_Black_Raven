@@ -173,6 +173,7 @@ GameObject:
   - component: {fileID: 8508043849749094630}
   - component: {fileID: 1515528350452397013}
   - component: {fileID: 3199880255602441624}
+  - component: {fileID: 8008297279945690101}
   m_Layer: 0
   m_Name: Main Character
   m_TagString: Untagged
@@ -198,6 +199,7 @@ Transform:
   - {fileID: 6056573705770546227}
   - {fileID: 1449553912570152578}
   - {fileID: 309893189222883614}
+  - {fileID: 3651627086487873215}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3756667774191891276
@@ -368,6 +370,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
   isMovingParameter: isMoving
   moveThreshold: 0.05
+  moveThreshold: 10
+  isBrakingParameter: isBraking
+  brakeStateName: Run Break
+  moveStateName: Move
+  idleStateName: Idle
 --- !u!114 &8508043849749094630
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -382,12 +389,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement2D
   moveSpeed: 50
   acceleration: 100
+  moveSpeed: 75
+  acceleration: 150
   airControl: 1
   iceMovement: 0
   groundFriction: 150
   airFriction: 100
   jumpHeight: 10
   maxJumpCount: 3
+  groundFriction: 75
+  airFriction: 50
+  useRunBreak: 1
+  runBreakDeceleration: 120
+  runBreakSpeedThreshold: 2
+  runBreakStopSpeed: 0.1
+  snappyTurnaround: 1
+  turnaroundDeceleration: 0
+  jumpHeight: 20
+  maxJumpCount: 5
   jumpInterval: 0
   coyoteTime: 0.08
   jumpBufferTime: 0.08
@@ -395,13 +414,17 @@ MonoBehaviour:
   jumpCutMultiplier: 0.5
   fastFallMultiplier: 5
   dashSpeed: 75
+  dashSpeed: 100
   dashDuration: 0.25
   dashCooldown: 1.2
+  dashCooldown: 0.5
   airDash: 1
   preserveVerticalVelocity: 1
   downslamSpeed: 100
+  downslamSpeed: 150
   downslamDuration: 0.4
   downslamCooldown: 0.6
+  downslamCooldown: 0
   downslamInputThreshold: 0.5
   fallbackGravity: 19.62
   groundCheck: {fileID: 0}
@@ -509,11 +532,35 @@ MonoBehaviour:
     debugColor: {r: 1, g: 0.2, b: 1, a: 0.8}
     duration: 0
     cooldown: 0
+  midAirUpSettings:
+    variant: 4
+    damage: 3
+    offset: {x: 0, y: 2.5}
+    hitbox: {fileID: 3651627086487873215}
+    radius: 0
+    debugColor: {r: 0.4, g: 0.8, b: 1, a: 0.8}
+    duration: 0
+    cooldown: 0
   showHitboxGizmo: 1
   showHitboxInPlay: 1
   showHitboxDebug: 1
   hitboxDebugColor: {r: 0.2, g: 0.6, b: 1, a: 0.8}
   debugLineWidth: 0.05
+--- !u!114 &8008297279945690101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5817323934060695567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9488d00cb8026344698e9f6260a8714d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHits: 5
+  invincibleTime: 0.5
+  invincibleWhileDashing: 1
 --- !u!1 &5930387983770310900
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,6 +716,84 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   m_Size: {x: 9.976462, y: 35.8667}
+  m_EdgeRadius: 0
+--- !u!1 &6862788792282502305
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3651627086487873215}
+  - component: {fileID: 6769799348217437536}
+  m_Layer: 0
+  m_Name: skillhitboxjump1 up
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3651627086487873215
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6862788792282502305}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.62, y: -0.02, z: 0}
+  m_LocalScale: {x: 0.1980198, y: 0.2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2481452665236208382}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &6769799348217437536
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6862788792282502305}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 5.987561, y: -2.6730156}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 15.220461, y: 23.132584}
   m_EdgeRadius: 0
 --- !u!1 &7061240433830706152
 GameObject:
